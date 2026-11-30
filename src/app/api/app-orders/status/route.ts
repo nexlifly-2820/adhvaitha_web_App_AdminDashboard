@@ -17,7 +17,7 @@ export async function GET(request: Request) {
         trackingId: o.awb_code || '', courierName: o.courier_name || '', trackingUrl: o.tracking_url || (o.awb_code ? `https://shiprocket.co/tracking/${o.awb_code}` : ''),
         courierStatus: o.courier_status || '', etd: o.etd || '', pickedUp: Boolean(o.picked_up),
         trackingEvents: Array.isArray(o.tracking_events) ? o.tracking_events.slice(-10) : [],
-        deliveredAt: o.delivered_at || '', issue: o.issue ? { status: o.issue.status || 'open', at: o.issue.at } : null,
+        deliveredAt: o.delivered_at || '', rating: Number(o.rating) || 0, issue: o.issue ? { status: o.issue.status || 'open', at: o.issue.at } : null,
         canCancel: !/rejected|cancel/i.test(String(o.status)) && ['pending', 'placed', 'accepted', 'packing', 'processing'].includes(String(o.status).toLowerCase()) && !o.picked_up }));
     return NextResponse.json({ success: true, orders }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e: any) {

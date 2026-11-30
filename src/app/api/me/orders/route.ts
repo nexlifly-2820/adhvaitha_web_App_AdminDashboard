@@ -37,6 +37,7 @@ export async function GET(request: Request) {
       courierStatus: o.courier_status || '',
       deliveredAt: o.delivered_at || '',
       issue: o.issue ? { status: o.issue.status || 'open', at: o.issue.at } : null,
+      rating: Number(o.rating) || 0,
       canCancel: customerCanCancel(o),
     }))
   return NextResponse.json({ success: true, orders: mine })
