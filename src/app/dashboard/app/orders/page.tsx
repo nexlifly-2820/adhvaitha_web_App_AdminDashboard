@@ -545,7 +545,7 @@ function OrderCard({ order, isSelected, onClick }: { order: Order, isSelected: b
             </p>
             <p className="text-[11px] font-medium text-slate-400 truncate mt-0.5 uppercase tracking-wider">
               <span className={`mr-1.5 inline-block rounded px-1.5 py-px text-[10px] font-bold normal-case tracking-normal ${order.rawOrder?.source === 'web' ? 'bg-sky-100 text-sky-700' : 'bg-orange-100 text-orange-700'}`}>{order.rawOrder?.source === 'web' ? 'Website' : 'App'}</span>
-              {order.id}
+              {order.id}{order.rawOrder?.gift ? ' 🎁' : ''}
             </p>
           </div>
         </div>
@@ -992,6 +992,14 @@ function CustomerInfo({ order }: { order: Order }) {
             <p className="text-sm font-medium text-slate-900 leading-snug">{order.address}</p>
           </div>
         </div>
+
+        {order.rawOrder?.gift && (
+          <div className="rounded-lg border border-pink-200 bg-pink-50 p-3">
+            <p className="text-xs font-bold text-pink-700 mb-1">🎁 GIFT ORDER{order.rawOrder.gift.hidePrices !== false ? ' · no prices in the box' : ''}</p>
+            {order.rawOrder.gift.message && <p className="text-sm text-pink-900 italic whitespace-pre-line">“{String(order.rawOrder.gift.message)}”</p>}
+            {order.rawOrder.gift.from && <p className="text-xs text-pink-700 mt-1">— {String(order.rawOrder.gift.from)}</p>}
+          </div>
+        )}
 
         <div className="flex items-start gap-4">
           <CreditCard className="h-5 w-5 text-slate-400 mt-0.5 shrink-0" />

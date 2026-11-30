@@ -38,6 +38,8 @@ export async function GET(request: Request) {
       deliveredAt: o.delivered_at || '',
       issue: o.issue ? { status: o.issue.status || 'open', at: o.issue.at } : null,
       rating: Number(o.rating) || 0,
+      itemRatings: o.item_ratings && typeof o.item_ratings === 'object' ? o.item_ratings : {},
+      gift: o.gift || null,
       canCancel: customerCanCancel(o),
     }))
   return NextResponse.json({ success: true, orders: mine })

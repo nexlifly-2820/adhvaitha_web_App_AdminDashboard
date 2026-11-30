@@ -13,7 +13,8 @@ import {
   MessageSquare,
   Star,
   Gift,
-  Smartphone
+  Smartphone,
+  Truck
 } from 'lucide-react'
 
 const navItems = [
@@ -26,6 +27,7 @@ const navItems = [
   { title: 'Notifications', icon: Bell, href: '/dashboard/app/notifications' },
   { title: 'Customer CRM', icon: MessageSquare, href: '/dashboard/app/crm' },
   { title: 'Reviews', icon: Star, href: '/dashboard/app/reviews' },
+  { title: 'Shop Settings', icon: Truck, href: '/dashboard/app/shop-settings' },
   { title: 'System Settings', icon: Settings, href: '/dashboard/app/settings' },
 ]
 

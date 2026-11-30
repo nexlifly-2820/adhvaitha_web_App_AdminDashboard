@@ -41,6 +41,17 @@ async function sr(path: string, body?: any, method = 'POST') {
   return j;
 }
 
+/** Courier check for a pincode (needs SHIPROCKET_PICKUP_PINCODE = your pickup pincode). */
+export async function shiprocketServiceability(deliveryPin: string, cod = true) {
+  const pickup = String(process.env.SHIPROCKET_PICKUP_PINCODE || '').replace(/\D/g, '')
+  if (!shiprocketReady() || pickup.length !== 6) return null
+  const j = await sr(`/courier/serviceability/?pickup_postcode=${pickup}&delivery_postcode=${deliveryPin}&weight=0.5&cod=${cod ? 1 : 0}`, undefined, 'GET')
+  const list: any[] = Array.isArray(j?.data?.available_courier_companies) ? j.data.available_courier_companies : []
+  if (!list.length) return { deliverable: false, cod: false, days: 0 }
+  const days = Math.min(...list.map((c) => Number(c?.estimated_delivery_days) || 99))
+  return { deliverable: true, cod: list.some((c) => Number(c?.cod) === 1), days: days === 99 ? 0 : days }
+}
+
 /** Kept for older code. */
 export const createShiprocketOrder = (orderData: any) => sr('/orders/create/adhoc', orderData);
 

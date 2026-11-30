@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createRazorpayOrder, razorpayReady, RZP_KEY_ID } from '@/lib/razorpay';
 import { orderFromCheckout, upsertAppOrder } from '@/lib/appOrders';
 import { guardCheckout } from '@/lib/checkoutGuard';
+import { readShopSettings, pinMatches } from '@/lib/shopSettings';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +14,8 @@ export async function POST(request: Request) {
     if (!razorpayReady()) return NextResponse.json({ success: false, error: 'Online payment is not set up yet. Please choose Cash on Delivery.' }, { status: 503 });
     const b = await request.json().catch(() => ({}));
     const order = orderFromCheckout(b, METHOD[String(b?.method)] || 'Online');
+    const pin = String(b?.address?.pincode || '').replace(/\D/g, '');
+    if (pin && pinMatches((await readShopSettings()).blockedPincodes, pin)) return NextResponse.json({ success: false, error: `Sorry, we don't deliver to ${pin} yet` }, { status: 400 });
     const stop = await guardCheckout(request, b, order);
     if (stop) return stop;
     if (!(order.total > 0)) return NextResponse.json({ success: false, error: 'Amount is missing' }, { status: 400 });

@@ -102,6 +102,7 @@ export function orderFromCheckout(b: any, method: string, extra: Partial<AppOrde
     status: method === 'COD' ? 'Placed' : 'Payment pending',
     created_at: new Date().toISOString(),
     source: b?.source === 'web' ? 'web' : 'app',
+    ...(b?.gift && b.gift.on ? { gift: { message: str(b.gift.message, 200), from: str(b.gift.from, 60), hidePrices: b.gift.hidePrices !== false } } : {}),
     ...extra,
   };
 }

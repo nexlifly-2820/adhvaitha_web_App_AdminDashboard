@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { verifySignature, fetchPayment } from '@/lib/razorpay';
 import { readAppOrders, updateAppOrder, mirrorToOrdersPhp } from '@/lib/appOrders';
 import { notifyUser } from '@/lib/fcm';
+import { sendOrderEmail } from '@/lib/orderEmail';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
     if (updated) {
       await mirrorToOrdersPhp(updated);
       await notifyUser(updated.user_id, { title: 'Order placed 🎉', body: `Thank you! Payment of ₹${Math.round(Number(updated.total) || 0)} received. Amma will start preparing order ${orderId} soon.`, data: { orderId, type: 'order_placed' } });
+      if (existing.paymentStatus !== 'paid') await sendOrderEmail(updated, 'placed');
     }
     return NextResponse.json({ success: true, order: { id: orderId, orderId, status: 'Placed', paymentMethod: updated?.payment_method, total: updated?.total } });
   } catch (e: any) {
