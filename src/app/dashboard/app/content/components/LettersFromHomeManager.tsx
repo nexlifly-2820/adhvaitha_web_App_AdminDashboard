@@ -65,6 +65,13 @@ export interface ReviewsSettings {
   accent: string;
   gold: string;
   autoplayMs: number;
+  // Amma's own letter + the "be the first" card shown while no customer letters are approved
+  ammaLetterEnabled?: boolean;
+  ammaLetterText?: string;
+  ammaLetterSign?: string;
+  ammaLetterMeta?: string;
+  emptySubtitle?: string;
+  emptyText?: string;
 }
 
 export interface ReviewsSummary {
@@ -87,7 +94,7 @@ export const DEFAULT_REVIEWS: ReviewsConfig = {
     subtitle: 'Real notes from real kitchens 💌',
     seeAllLabel: 'See all',
     writeLabel: '✍️ Write to Amma',
-    ringText: '★ 1.2k REVIEWS ★ MADE WITH LOVE ★ ',
+    ringText: '★ MADE WITH LOVE ★ FROM AMMA\'S KITCHEN ★ ',
     wallTop: '#1F6B55',
     wallMid: '#0F3F33',
     wallBottom: '#082520',
@@ -262,13 +269,19 @@ export function LettersFromHomeManager({
       subtitle: config?.settings?.subtitle || 'Real notes from real kitchens 💌',
       seeAllLabel: config?.settings?.seeAllLabel || 'See all',
       writeLabel: config?.settings?.writeLabel || '✍️ Write to Amma',
-      ringText: config?.settings?.ringText || '★ 1.2k REVIEWS ★ MADE WITH LOVE ★ ',
+      ringText: config?.settings?.ringText || '★ MADE WITH LOVE ★ FROM AMMA\'S KITCHEN ★ ',
       wallTop: config?.settings?.wallTop || '#1F6B55',
       wallMid: config?.settings?.wallMid || '#0F3F33',
       wallBottom: config?.settings?.wallBottom || '#082520',
       accent: config?.settings?.accent || '#FFD58A',
       gold: config?.settings?.gold || '#E9C46A',
-      autoplayMs: config?.settings?.autoplayMs || 4200
+      autoplayMs: config?.settings?.autoplayMs || 4200,
+      ammaLetterEnabled: config?.settings?.ammaLetterEnabled ?? true,
+      ammaLetterText: config?.settings?.ammaLetterText ?? '',
+      ammaLetterSign: config?.settings?.ammaLetterSign ?? '',
+      ammaLetterMeta: config?.settings?.ammaLetterMeta ?? '',
+      emptySubtitle: config?.settings?.emptySubtitle ?? '',
+      emptyText: config?.settings?.emptyText ?? ''
     },
     summary: {
       average: config?.summary?.average ?? 4.9,
@@ -986,6 +999,59 @@ export function LettersFromHomeManager({
                       placeholder="✍️ Write to Amma"
                       className="h-8 text-xs mt-1"
                     />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Amma's letter + empty state */}
+              <Card className="border border-slate-200 dark:border-slate-800 shadow-xs">
+                <CardHeader className="p-4 pb-2">
+                  <CardTitle className="text-sm font-bold flex items-center justify-between">
+                    <span>💌 Amma's letter & "Be the first" card</span>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={safeConfig.settings.ammaLetterEnabled !== false}
+                        onChange={e => updateSettings('ammaLetterEnabled', e.target.checked)}
+                        className="sr-only peer"
+                      />
+                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                    </label>
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    A letter in Amma's own voice, always first on the string (no stars, no "verified" stamp). While no customer letters are approved, a "Be the first to write" card is shown too. Leave a box empty to use the built-in text.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="p-4 pt-2 space-y-3">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Amma's letter</label>
+                    <textarea
+                      value={safeConfig.settings.ammaLetterText || ''}
+                      onChange={e => updateSettings('ammaLetterText', e.target.value.slice(0, 260))}
+                      rows={3}
+                      placeholder="Every jar leaves my kitchen the way it did for my own family — sun-dried, hand-mixed and sealed with care. Tasted something you loved? Write to me. 💛"
+                      className="w-full mt-1 rounded-md border border-slate-200 dark:border-slate-700 bg-transparent p-2 text-xs"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Signed as</label>
+                      <Input value={safeConfig.settings.ammaLetterSign || ''} onChange={e => updateSettings('ammaLetterSign', e.target.value.slice(0, 40))} placeholder="Amma" className="h-8 text-xs mt-1" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Line under the name</label>
+                      <Input value={safeConfig.settings.ammaLetterMeta || ''} onChange={e => updateSettings('ammaLetterMeta', e.target.value.slice(0, 60))} placeholder="From the AmbhuJakshi kitchen" className="h-8 text-xs mt-1" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Subtitle when there are no letters yet</label>
+                      <Input value={safeConfig.settings.emptySubtitle || ''} onChange={e => updateSettings('emptySubtitle', e.target.value.slice(0, 60))} placeholder="Amma's letterbox is waiting 💌" className="h-8 text-xs mt-1" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">"Be the first" card text</label>
+                      <Input value={safeConfig.settings.emptyText || ''} onChange={e => updateSettings('emptyText', e.target.value.slice(0, 140))} placeholder="Tasted something you loved? Be the first to write to Amma…" className="h-8 text-xs mt-1" />
+                    </div>
                   </div>
                 </CardContent>
               </Card>
