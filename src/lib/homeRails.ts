@@ -59,6 +59,7 @@ export const DEFAULT_HOME_RAILS: HomeRails = {
         { label: 'Fresh picks', source: 'fresh', value: '', products: [] },
       ],
     }),
+    card({ id: 'film', kind: 'feature', title: 'Straight from the kitchen', badge: 'Made this week', theme: 'orange', link: '/products', cta: 'Shop now' }),
     card({
       image: '/images/home/pairing.jpg', id: 'pairing', kind: 'products', title: 'The Art of Pairing', badge: 'Two jars, one meal', theme: 'green',
       tabs: [{ label: 'Pairs', source: 'pairing', value: '', products: [] }],
