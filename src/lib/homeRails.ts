@@ -44,11 +44,14 @@ export const DEFAULT_HOME_RAILS: HomeRails = {
       id: 'deals', kind: 'products', title: 'Best sellers', badge: 'Most ordered', theme: 'cream',
       tabs: [
         { label: 'Best sellers', source: 'bestsellers', value: '', products: [] },
-        { label: 'Most loved', source: 'loved', value: '', products: [] },
         { label: 'Best savings', source: 'deals', value: '', products: [] },
       ],
     }),
     card({ id: 'feature', kind: 'feature', title: 'Straight from the kitchen', badge: 'Made this week', theme: 'orange', link: '/products', cta: 'Shop now' }),
+    card({
+      id: 'loved', kind: 'products', title: 'Most loved', badge: 'The love chart', theme: 'maroon',
+      tabs: [{ label: 'Most loved', source: 'loved', value: '', products: [] }],
+    }),
     card({
       id: 'specials', kind: 'products', title: 'Ambhujakshi Specials', badge: "Amma's special", theme: 'gold',
       tabs: [

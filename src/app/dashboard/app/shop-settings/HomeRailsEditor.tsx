@@ -160,6 +160,13 @@ export default function HomeRailsEditor() {
                   </label>
                 </div>
 
+                {c.kind !== 'feature' && (
+                  <div className="space-y-1">
+                    <MediaField label="Banner picture on top of the card (optional — wide, about 5 : 1, e.g. 1500 × 300)" value={c.image} accept="image/*" onChange={(v) => setCard(i, { image: v })} />
+                    <p className="text-xs text-slate-500">With a banner, the picture replaces the coloured title strip (put the title inside the picture).</p>
+                  </div>
+                )}
+
                 {c.kind === 'products' && (
                   <div className="space-y-2">
                     <p className="text-xs text-slate-500">Up to 4 tabs. Each tab shows 4 products with photo, price, MRP and an ADD button.</p>
