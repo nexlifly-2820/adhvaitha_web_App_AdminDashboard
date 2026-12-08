@@ -2,6 +2,7 @@
 
 // Shop tab — "Spin Amma's lazy susan" categories + every product in each category (the Explore deck).
 // Saved to app settings doc "shop_catalog" as { version: 2, settings, categories: [{ ..., products: [...] }] }.
+import { aboutFor } from '@/lib/productAbout'
 import { useEffect, useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -41,10 +42,12 @@ function normWeb(w: any): ShWeb {
 function pageFields(m: any) {
   const def = DEFAULT_SH_CATEGORIES.flatMap((c) => c.products).find((x) => x.id === String(m?.id ?? '') || x.name.toLowerCase() === String(m?.name ?? '').toLowerCase())
   const str = (k: 'process' | 'processText' | 'origin' | 'shelfLife' | 'storage' | 'highlight') => (typeof m?.[k] === 'string' ? m[k] : def?.[k] ?? '')
+  const about = typeof m?.about === 'string' && m.about.trim() ? m.about : aboutFor(String(m?.name ?? ''))
   return {
     ingredients: Array.isArray(m?.ingredients) ? m.ingredients.map((g: any) => ({ name: String(g?.name ?? ''), image: String(g?.image ?? '') })) : def?.ingredients ?? [],
     process: str('process'), processText: str('processText'), origin: str('origin'), shelfLife: str('shelfLife'), storage: str('storage'), highlight: str('highlight'),
     features: Array.isArray(m?.features) ? m.features.map(String).slice(0, 4) : def?.features ?? [],
+    about,
   }
 }
 function normCats(raw: any): ShCategory[] {
@@ -318,6 +321,7 @@ export function ShopCatalogBoard() {
                     <div className="grid gap-2 sm:grid-cols-2">
                       <div className="sm:col-span-2"><label className="text-xs font-semibold">Name</label><Input value={prod.name} onChange={(e) => updProd({ name: e.target.value })} /></div>
                       <div className="sm:col-span-2"><label className="text-xs font-semibold">Description</label><Input value={prod.description} onChange={(e) => updProd({ description: e.target.value })} /></div>
+                      <div className="sm:col-span-2"><label className="text-xs font-semibold">About the product (website product page)</label><textarea value={prod.about || ''} onChange={(e) => updProd({ about: e.target.value })} rows={5} maxLength={2000} placeholder="A few lines about the product: what it is, how it is made, how to enjoy it." className="mt-1 w-full rounded-md border bg-transparent p-2 text-sm" /><div className="text-[10px] text-muted-foreground">{(prod.about || '').length}/2000 · shown under “About the product” on the website.</div></div>
                       <div><label className="text-xs font-semibold">Tag (top-left)</label><Input value={prod.tag} onChange={(e) => updProd({ tag: e.target.value })} placeholder="Bestseller" /></div>
                       <div><label className="text-xs font-semibold">Note</label><Input value={prod.cureNote} onChange={(e) => updProd({ cureNote: e.target.value })} placeholder="☀ 21 days sun-cured" /></div>
                       <div>

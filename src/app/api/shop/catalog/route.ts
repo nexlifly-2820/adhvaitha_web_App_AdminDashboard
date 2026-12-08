@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { readDoc } from '@/lib/reviewInbox'
 import { DEFAULT_SH_CATEGORIES } from '@/app/dashboard/app/content/components/shopCatalogDefaults'
 import { readWebStore } from '@/lib/storeSettings'
+import { aboutFor } from '@/lib/productAbout'
 
 export const dynamic = 'force-dynamic'
 
@@ -46,6 +47,7 @@ export async function GET(request: Request) {
             storage: String(p.storage || ''),
             highlight: String(p.highlight || ''),
             features: (Array.isArray(p?.features) ? p.features : []).map((f: any) => String(f || '').trim()).filter(Boolean).slice(0, 6),
+            about: String((typeof p.about === 'string' && p.about.trim()) ? p.about : aboutFor(String(p.name))).slice(0, 2000),
             variants: (Array.isArray(p?.variants) ? p.variants : [])
               .filter((v: any) => String(v?.label || '').trim())
               .map((v: any) => ({ label: String(v.label), price: num(v.price), mrp: num(v.mrp), inStock: v?.inStock !== false })),
