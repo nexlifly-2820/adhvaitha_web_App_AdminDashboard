@@ -52,6 +52,7 @@ export const DEFAULT_HOME_RAILS: HomeRails = {
       image: '/images/home/loved.jpg', id: 'loved', kind: 'products', title: 'Most loved', badge: 'The love chart', theme: 'maroon',
       tabs: [{ label: 'Most loved', source: 'loved', value: '', products: [] }],
     }),
+    card({ image: '/images/home/gongura.jpg', id: 'gongura', kind: 'feature', title: 'Gongura magic', theme: 'green', link: '/products?q=gongura#shop', cta: 'Shop gongura' }),
     card({
       image: '/images/home/specials.jpg', id: 'specials', kind: 'products', title: 'Ambhujakshi Specials', badge: "Amma's special", theme: 'gold',
       tabs: [
@@ -64,6 +65,7 @@ export const DEFAULT_HOME_RAILS: HomeRails = {
       image: '/images/home/pairing.jpg', id: 'pairing', kind: 'products', title: 'The Art of Pairing', badge: 'Two jars, one meal', theme: 'green',
       tabs: [{ label: 'Pairs', source: 'pairing', value: '', products: [] }],
     }),
+    card({ image: '/images/home/crunch.jpg', id: 'crunch', kind: 'feature', title: 'Crunch time', theme: 'gold', link: '/products?category=Ready-to-eat%20savouries#shop', cta: 'Shop snacks' }),
     card({
       image: '/images/home/combo.jpg', id: 'combo', kind: 'products', title: "Amma's Combo Box", badge: 'Pick your jars, save more', theme: 'orange',
       tabs: [{ label: 'In the box', source: 'combo', value: '', products: [] }],
