@@ -64,7 +64,6 @@ export const DEFAULT_HOME_RAILS: HomeRails = {
       id: 'combo', kind: 'products', title: "Amma's Combo Box", badge: 'Pick your jars, save more', theme: 'orange',
       tabs: [{ label: 'In the box', source: 'combo', value: '', products: [] }],
     }),
-    card({ id: 'gifts', kind: 'gifts', title: 'The gift store', badge: 'Send a box of home', theme: 'maroon' }),
   ],
   showcase: {
     enabled: true,
