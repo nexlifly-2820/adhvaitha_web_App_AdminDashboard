@@ -3,7 +3,7 @@
 // Edited in Admin → App → Shop Settings → "Website home page".
 import { readDoc, writeDoc } from '@/lib/reviewInbox'
 
-export type Source = 'manual' | 'deals' | 'under' | 'specials' | 'category'
+export type Source = 'manual' | 'deals' | 'under' | 'specials' | 'category' | 'bestsellers' | 'fresh' | 'loved' | 'pairing' | 'combo'
 export interface Tab { label: string; source: Source; value: string; products: string[] }
 export interface Tile { label: string; note: string; link: string; image: string }
 export interface Card {
@@ -41,28 +41,28 @@ export const DEFAULT_HOME_RAILS: HomeRails = {
   cards: [
     card({ id: 'range', kind: 'categories', title: "Explore Amma's range", badge: 'Shop by category', theme: 'maroon' }),
     card({
-      id: 'deals', kind: 'products', title: 'Deals of the day', badge: 'Fresh savings', theme: 'cream',
+      id: 'deals', kind: 'products', title: 'Best sellers', badge: 'Most ordered', theme: 'cream',
       tabs: [
+        { label: 'Best sellers', source: 'bestsellers', value: '', products: [] },
+        { label: 'Most loved', source: 'loved', value: '', products: [] },
         { label: 'Best savings', source: 'deals', value: '', products: [] },
-        { label: 'Under ₹199', source: 'under', value: '199', products: [] },
-        { label: 'Pickles', source: 'category', value: 'Pickles', products: [] },
       ],
     }),
     card({ id: 'feature', kind: 'feature', title: 'Straight from the kitchen', badge: 'Made this week', theme: 'orange', link: '/products', cta: 'Shop now' }),
     card({
       id: 'specials', kind: 'products', title: 'Ambhujakshi Specials', badge: "Amma's special", theme: 'gold',
       tabs: [
-        { label: "Amma's picks", source: 'specials', value: '', products: [] },
-        { label: 'Podis', source: 'category', value: 'Powders', products: [] },
-        { label: 'Sweets', source: 'category', value: 'Sweets', products: [] },
+        { label: "Amma's specials", source: 'specials', value: '', products: [] },
+        { label: 'Fresh picks', source: 'fresh', value: '', products: [] },
       ],
     }),
     card({
-      id: 'snacks', kind: 'products', title: 'Tea-time snacks', badge: 'Crunchy & fresh', theme: 'green',
-      tabs: [
-        { label: 'Snacks', source: 'category', value: 'Snacks', products: [] },
-        { label: 'Sweets', source: 'category', value: 'Sweets', products: [] },
-      ],
+      id: 'pairing', kind: 'products', title: 'The Art of Pairing', badge: 'Two jars, one meal', theme: 'green',
+      tabs: [{ label: 'Pairs', source: 'pairing', value: '', products: [] }],
+    }),
+    card({
+      id: 'combo', kind: 'products', title: "Amma's Combo Box", badge: 'Pick your jars, save more', theme: 'orange',
+      tabs: [{ label: 'In the box', source: 'combo', value: '', products: [] }],
     }),
     card({ id: 'gifts', kind: 'gifts', title: 'The gift store', badge: 'Send a box of home', theme: 'maroon' }),
   ],
@@ -70,8 +70,11 @@ export const DEFAULT_HOME_RAILS: HomeRails = {
     enabled: true,
     title: "Amma's Favourites",
     tabs: [
-      { label: 'Best deals', source: 'deals', value: '', products: [] },
+      { label: 'Best sellers', source: 'bestsellers', value: '', products: [] },
+      { label: 'Fresh picks', source: 'fresh', value: '', products: [] },
+      { label: 'Most loved', source: 'loved', value: '', products: [] },
       { label: "Amma's specials", source: 'specials', value: '', products: [] },
+      { label: 'Art of Pairing', source: 'pairing', value: '', products: [] },
       { label: 'Under ₹199', source: 'under', value: '199', products: [] },
       { label: 'Pickles', source: 'category', value: 'Pickles', products: [] },
       { label: 'Podis', source: 'category', value: 'Powders', products: [] },
@@ -88,7 +91,7 @@ const url = (v: any) => {
 }
 const KINDS = ['categories', 'products', 'feature', 'gifts']
 const THEMES = ['maroon', 'orange', 'green', 'gold', 'cream']
-const SOURCES = ['manual', 'deals', 'under', 'specials', 'category']
+const SOURCES = ['manual', 'deals', 'under', 'specials', 'category', 'bestsellers', 'fresh', 'loved', 'pairing', 'combo']
 
 const cleanTabs = (v: any, max: number): Tab[] =>
   (Array.isArray(v) ? v : []).slice(0, max).map((t: any) => ({

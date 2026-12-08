@@ -10,9 +10,14 @@ type Rails = { enabled: boolean; heading: string; subheading: string; offerBar: 
 
 const KIND_LABEL: Record<string, string> = { categories: 'Category tiles', products: 'Product list with tabs', feature: 'Big photo / video', gifts: 'Gift store tiles' }
 const SOURCES = [
+  ['bestsellers', 'Best Sellers (same as the app)'],
+  ['fresh', 'Fresh Picks (same as the app)'],
+  ['loved', 'Most Loved (same as the app)'],
+  ['specials', 'Ambhujakshi Specials (same as the app)'],
+  ['pairing', 'Art of Pairing (same as the app)'],
+  ['combo', "Amma's Combo Box jars (same as the app)"],
   ['deals', 'Biggest savings (automatic)'],
   ['under', 'Under a price (type the price)'],
-  ['specials', 'Ambhujakshi Specials'],
   ['category', 'A category (type its name)'],
   ['manual', 'Products I choose (one per line)'],
 ]
