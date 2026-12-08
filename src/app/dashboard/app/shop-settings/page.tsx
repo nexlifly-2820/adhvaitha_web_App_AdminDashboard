@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import HomeRailsEditor from './HomeRailsEditor'
 
 type S = {
   minDays: number
@@ -129,6 +130,8 @@ export default function ShopSettingsPage() {
         <button onClick={save} disabled={saving} className="px-5 py-2.5 rounded-lg bg-orange-500 text-white font-semibold hover:bg-orange-600 disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button>
         {msg && <span className="text-sm text-slate-600">{msg}</span>}
       </div>
+
+      <HomeRailsEditor />
 
       <StockAlerts />
     </div>
