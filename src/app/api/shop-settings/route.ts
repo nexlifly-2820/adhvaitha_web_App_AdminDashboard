@@ -14,6 +14,7 @@ export async function GET() {
       deliveryNote: s.deliveryNote,
       giftEnabled: s.giftEnabled,
       popularSearches: s.popularSearches,
+      fssai: s.fssai,
     },
     { headers: { 'Cache-Control': 'public, max-age=60' } },
   )

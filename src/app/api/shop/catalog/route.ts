@@ -36,6 +36,16 @@ export async function GET(request: Request) {
             onWeb: onWeb && !hidden.has(String(p.id || p.name)),
             hidden: hidden.has(String(p.id || p.name)),
             web: web ? { category: String(web.category || ''), image: String(web.image || ''), badge: String(web.badge || ''), sourceId: String(web.sourceId || '') } : null,
+            // product details shown on the website's product page (same as the app)
+            tag: String(p.tag || ''),
+            ingredients: (Array.isArray(p?.ingredients) ? p.ingredients : []).map((g: any) => String(g?.name || '').trim()).filter(Boolean).slice(0, 12),
+            process: String(p.process || ''),
+            processText: String(p.processText || ''),
+            origin: String(p.origin || ''),
+            shelfLife: String(p.shelfLife || ''),
+            storage: String(p.storage || ''),
+            highlight: String(p.highlight || ''),
+            features: (Array.isArray(p?.features) ? p.features : []).map((f: any) => String(f || '').trim()).filter(Boolean).slice(0, 6),
             variants: (Array.isArray(p?.variants) ? p.variants : [])
               .filter((v: any) => String(v?.label || '').trim())
               .map((v: any) => ({ label: String(v.label), price: num(v.price), mrp: num(v.mrp), inStock: v?.inStock !== false })),

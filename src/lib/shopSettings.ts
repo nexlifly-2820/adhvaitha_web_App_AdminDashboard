@@ -11,6 +11,7 @@ export interface ShopSettings {
   giftEnabled: boolean
   orderEmails: boolean
   popularSearches: string[]
+  fssai: string
 }
 
 export const DEFAULT_SHOP_SETTINGS: ShopSettings = {
@@ -21,6 +22,7 @@ export const DEFAULT_SHOP_SETTINGS: ShopSettings = {
   deliveryNote: '',
   giftEnabled: true,
   orderEmails: true,
+  fssai: '',
   popularSearches: ['Mango pickle', 'Gongura', 'Avakaya', 'Podi', 'Sweets', 'Chicken pickle'],
 }
 
@@ -52,6 +54,7 @@ export function cleanShopSettings(d: any, base: ShopSettings = DEFAULT_SHOP_SETT
     giftEnabled: d?.giftEnabled === undefined ? base.giftEnabled : d.giftEnabled !== false,
     orderEmails: d?.orderEmails === undefined ? base.orderEmails : d.orderEmails !== false,
     popularSearches: d?.popularSearches === undefined ? base.popularSearches : words(d.popularSearches),
+    fssai: d?.fssai === undefined ? base.fssai : String(d.fssai).replace(/[^0-9A-Za-z ]/g, '').trim().slice(0, 20),
   }
 }
 

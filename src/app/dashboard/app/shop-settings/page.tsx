@@ -11,6 +11,7 @@ type S = {
   giftEnabled: boolean
   orderEmails: boolean
   popularSearches: string[]
+  fssai: string
 }
 
 export default function ShopSettingsPage() {
@@ -113,6 +114,12 @@ export default function ShopSettingsPage() {
       </div>
 
       <div className="bg-white rounded-xl border p-4 sm:p-6 space-y-3">
+        <h3 className="font-semibold">🛡️ FSSAI licence</h3>
+        <p className="text-sm text-slate-500">Shown in the website footer and on every product page. Leave empty to hide.</p>
+        <input value={s.fssai || ''} onChange={(e) => set({ fssai: e.target.value.replace(/[^0-9A-Za-z ]/g, '').slice(0, 20) })} placeholder="14-digit FSSAI licence number" className="w-full max-w-sm border rounded-lg p-2 text-sm tracking-wider" />
+      </div>
+
+      <div className="bg-white rounded-xl border p-4 sm:p-6 space-y-3">
         <h3 className="font-semibold">🔎 Popular searches</h3>
         <p className="text-sm text-slate-500">Shown as tap-to-search chips on the app’s search screen. One per line (up to 12).</p>
         <textarea value={searches} onChange={(e) => setSearches(e.target.value)} rows={6} className="w-full border rounded-lg p-2 text-sm" />
@@ -122,6 +129,70 @@ export default function ShopSettingsPage() {
         <button onClick={save} disabled={saving} className="px-5 py-2.5 rounded-lg bg-orange-500 text-white font-semibold hover:bg-orange-600 disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button>
         {msg && <span className="text-sm text-slate-600">{msg}</span>}
       </div>
+
+      <StockAlerts />
+    </div>
+  )
+}
+
+type Alert = { id: string; email: string; product: string; size: string; createdAt: string }
+
+// "Notify me when back in stock" requests from the website
+function StockAlerts() {
+  const [items, setItems] = useState<Alert[] | null>(null)
+  const [ready, setReady] = useState(false)
+  const [busy, setBusy] = useState('')
+  const [note, setNote] = useState('')
+  const load = () =>
+    fetch('/api/admin/stock-alerts', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((j) => { setItems(j?.success ? j.items : []); setReady(Boolean(j?.emailReady)) })
+      .catch(() => setItems([]))
+  useEffect(() => { load() }, [])
+  const groups = new Map<string, Alert[]>()
+  for (const a of items || []) {
+    const k = `${a.product}|||${a.size}`
+    groups.set(k, [...(groups.get(k) || []), a])
+  }
+  const notify = async (product: string, size: string) => {
+    setBusy(`${product}|||${size}`); setNote('')
+    const r = await fetch('/api/admin/stock-alerts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ product, size }) }).then((x) => x.json()).catch(() => null)
+    setBusy('')
+    setNote(r?.success ? (r.emailReady ? `Emailed ${r.sent} of ${r.total} customers.` : 'Marked as done (e-mail is not connected — contact them yourself).') : r?.error || 'Could not send')
+    load()
+  }
+  const remove = async (id: string) => {
+    await fetch('/api/admin/stock-alerts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, action: 'delete' }) })
+    load()
+  }
+  return (
+    <div className="bg-white rounded-xl border p-4 sm:p-6 space-y-3">
+      <h3 className="font-semibold">🔔 Back-in-stock requests</h3>
+      <p className="text-sm text-slate-500">Customers who tapped “Notify me” on a sold-out size. When it’s back, turn the size on in Products and press <b>Email them</b>{ready ? '' : ' (e-mail isn’t connected yet, so this only marks them done — copy the emails and contact them)'}.</p>
+      {note && <p className="text-sm text-green-700">{note}</p>}
+      {items === null ? <p className="text-sm text-slate-500">Loading…</p> : !items.length ? <p className="text-sm text-slate-500">No one is waiting right now.</p> : (
+        <div className="space-y-3">
+          {[...groups.entries()].map(([k, list]) => {
+            const [product, size] = k.split('|||')
+            return (
+              <div key={k} className="rounded-lg border p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div><b>{product}</b>{size ? <span className="text-slate-500"> · {size}</span> : null} <span className="ml-1 rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-700">{list.length} waiting</span></div>
+                  <button onClick={() => notify(product, size)} disabled={busy === k} className="rounded-lg bg-orange-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-50">{busy === k ? 'Sending…' : ready ? 'Email them' : 'Mark as told'}</button>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {list.map((a) => (
+                    <span key={a.id} className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs">
+                      {a.email}
+                      <button onClick={() => remove(a.id)} className="text-slate-400 hover:text-red-600" aria-label={`Remove ${a.email}`}>×</button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }
