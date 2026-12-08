@@ -39,32 +39,32 @@ export const DEFAULT_HOME_RAILS: HomeRails = {
   subheading: 'Small batches, made fresh and packed the week you order.',
   offerBar: { enabled: false, text: 'Festive offer on all pickles', endsAt: '', link: '/offers' },
   cards: [
-    card({ id: 'range', kind: 'categories', title: "Explore Amma's range", badge: 'Shop by category', theme: 'maroon' }),
+    card({ image: '/images/home/range.jpg', id: 'range', kind: 'categories', title: "Explore Amma's range", badge: 'Shop by category', theme: 'maroon' }),
     card({
-      id: 'deals', kind: 'products', title: 'Best sellers', badge: 'Most ordered', theme: 'cream',
+      image: '/images/home/bestsellers.jpg', id: 'deals', kind: 'products', title: 'Best sellers', badge: 'Most ordered', theme: 'cream',
       tabs: [
         { label: 'Best sellers', source: 'bestsellers', value: '', products: [] },
         { label: 'Best savings', source: 'deals', value: '', products: [] },
       ],
     }),
-    card({ id: 'feature', kind: 'feature', title: 'Straight from the kitchen', badge: 'Made this week', theme: 'orange', link: '/products', cta: 'Shop now' }),
+    card({ image: '/images/home/poster.jpg', id: 'feature', kind: 'feature', title: 'Straight from the kitchen', badge: 'Made this week', theme: 'orange', link: '/products', cta: 'Shop now' }),
     card({
-      id: 'loved', kind: 'products', title: 'Most loved', badge: 'The love chart', theme: 'maroon',
+      image: '/images/home/loved.jpg', id: 'loved', kind: 'products', title: 'Most loved', badge: 'The love chart', theme: 'maroon',
       tabs: [{ label: 'Most loved', source: 'loved', value: '', products: [] }],
     }),
     card({
-      id: 'specials', kind: 'products', title: 'Ambhujakshi Specials', badge: "Amma's special", theme: 'gold',
+      image: '/images/home/specials.jpg', id: 'specials', kind: 'products', title: 'Ambhujakshi Specials', badge: "Amma's special", theme: 'gold',
       tabs: [
         { label: "Amma's specials", source: 'specials', value: '', products: [] },
         { label: 'Fresh picks', source: 'fresh', value: '', products: [] },
       ],
     }),
     card({
-      id: 'pairing', kind: 'products', title: 'The Art of Pairing', badge: 'Two jars, one meal', theme: 'green',
+      image: '/images/home/pairing.jpg', id: 'pairing', kind: 'products', title: 'The Art of Pairing', badge: 'Two jars, one meal', theme: 'green',
       tabs: [{ label: 'Pairs', source: 'pairing', value: '', products: [] }],
     }),
     card({
-      id: 'combo', kind: 'products', title: "Amma's Combo Box", badge: 'Pick your jars, save more', theme: 'orange',
+      image: '/images/home/combo.jpg', id: 'combo', kind: 'products', title: "Amma's Combo Box", badge: 'Pick your jars, save more', theme: 'orange',
       tabs: [{ label: 'In the box', source: 'combo', value: '', products: [] }],
     }),
   ],
