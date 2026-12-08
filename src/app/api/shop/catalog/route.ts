@@ -48,6 +48,7 @@ export async function GET(request: Request) {
             highlight: String(p.highlight || ''),
             features: (Array.isArray(p?.features) ? p.features : []).map((f: any) => String(f || '').trim()).filter(Boolean).slice(0, 6),
             about: String((typeof p.about === 'string' && p.about.trim()) ? p.about : aboutFor(String(p.name))).slice(0, 2000),
+            faqs: String(p.faqs || '').split('\n').map((l: string) => l.split('|')).filter((x: string[]) => x.length >= 2 && x[0].trim() && x.slice(1).join('|').trim()).slice(0, 12).map((x: string[]) => ({ q: x[0].trim().slice(0, 200), a: x.slice(1).join('|').trim().slice(0, 800) })),
             variants: (Array.isArray(p?.variants) ? p.variants : [])
               .filter((v: any) => String(v?.label || '').trim())
               .map((v: any) => ({ label: String(v.label), price: num(v.price), mrp: num(v.mrp), inStock: v?.inStock !== false })),
