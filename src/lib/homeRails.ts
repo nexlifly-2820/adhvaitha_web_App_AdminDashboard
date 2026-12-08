@@ -26,6 +26,7 @@ export interface HomeRails {
   subheading: string
   offerBar: { enabled: boolean; text: string; endsAt: string; link: string }
   cards: Card[]
+  showcase: { enabled: boolean; title: string; tabs: Tab[] }
 }
 
 const card = (c: Partial<Card> & Pick<Card, 'id' | 'kind' | 'title'>): Card => ({
@@ -65,6 +66,19 @@ export const DEFAULT_HOME_RAILS: HomeRails = {
     }),
     card({ id: 'gifts', kind: 'gifts', title: 'The gift store', badge: 'Send a box of home', theme: 'maroon' }),
   ],
+  showcase: {
+    enabled: true,
+    title: "Amma's Favourites",
+    tabs: [
+      { label: 'Best deals', source: 'deals', value: '', products: [] },
+      { label: "Amma's specials", source: 'specials', value: '', products: [] },
+      { label: 'Under ₹199', source: 'under', value: '199', products: [] },
+      { label: 'Pickles', source: 'category', value: 'Pickles', products: [] },
+      { label: 'Podis', source: 'category', value: 'Powders', products: [] },
+      { label: 'Snacks', source: 'category', value: 'Snacks', products: [] },
+      { label: 'Sweets', source: 'category', value: 'Sweets', products: [] },
+    ],
+  },
 }
 
 const txt = (v: any, max: number) => String(v ?? '').replace(/[<>]/g, '').trim().slice(0, max)
@@ -75,6 +89,14 @@ const url = (v: any) => {
 const KINDS = ['categories', 'products', 'feature', 'gifts']
 const THEMES = ['maroon', 'orange', 'green', 'gold', 'cream']
 const SOURCES = ['manual', 'deals', 'under', 'specials', 'category']
+
+const cleanTabs = (v: any, max: number): Tab[] =>
+  (Array.isArray(v) ? v : []).slice(0, max).map((t: any) => ({
+    label: txt(t?.label, 24),
+    source: SOURCES.includes(t?.source) ? t.source : 'manual',
+    value: txt(t?.value, 40),
+    products: (Array.isArray(t?.products) ? t.products : String(t?.products ?? '').split('\n')).map((x: any) => txt(x, 80)).filter(Boolean).slice(0, 20),
+  })).filter((t: Tab) => t.label)
 
 function cleanCard(c: any, i: number): Card | null {
   const kind = KINDS.includes(c?.kind) ? c.kind : null
@@ -117,6 +139,9 @@ export function cleanHomeRails(d: any): HomeRails {
       link: url(ob.link),
     },
     cards,
+    showcase: d.showcase && typeof d.showcase === 'object'
+      ? { enabled: d.showcase.enabled !== false, title: txt(d.showcase.title, 60), tabs: cleanTabs(d.showcase.tabs, 10) }
+      : DEFAULT_HOME_RAILS.showcase,
   }
 }
 

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 type Tab = { label: string; source: string; value: string; products: string[] }
 type Tile = { label: string; note: string; link: string; image: string }
 type Card = { id: string; kind: string; enabled: boolean; title: string; badge: string; theme: string; tabs: Tab[]; tiles: Tile[]; image: string; video: string; link: string; cta: string }
-type Rails = { enabled: boolean; heading: string; subheading: string; offerBar: { enabled: boolean; text: string; endsAt: string; link: string }; cards: Card[] }
+type Rails = { enabled: boolean; heading: string; subheading: string; offerBar: { enabled: boolean; text: string; endsAt: string; link: string }; cards: Card[]; showcase: { enabled: boolean; title: string; tabs: Tab[] } }
 
 const KIND_LABEL: Record<string, string> = { categories: 'Category tiles', products: 'Product list with tabs', feature: 'Big photo / video', gifts: 'Gift store tiles' }
 const SOURCES = [
@@ -80,6 +80,8 @@ export default function HomeRailsEditor() {
   if (!d) return <div className="bg-white rounded-xl border p-4 sm:p-6 text-sm text-slate-500">{msg || 'Loading website home page…'}</div>
 
   const set = (patch: Partial<Rails>) => setD({ ...d, ...patch })
+  const sc = d.showcase || { enabled: true, title: '', tabs: [] }
+  const setSc = (patch: Partial<Rails['showcase']>) => set({ showcase: { ...sc, ...patch } })
   const setCard = (i: number, patch: Partial<Card>) => set({ cards: d.cards.map((c, k) => (k === i ? { ...c, ...patch } : c)) })
   const move = (i: number, dir: number) => {
     const j = i + dir
@@ -212,6 +214,34 @@ export default function HomeRailsEditor() {
       <div className="flex flex-wrap gap-2 text-sm">
         <span className="text-slate-500 self-center">Add a card:</span>
         {Object.entries(KIND_LABEL).map(([k, l]) => <button key={k} type="button" onClick={() => addCard(k)} className="px-3 py-1.5 border rounded-lg hover:bg-slate-50">+ {l}</button>)}
+      </div>
+
+
+      <div className="rounded-lg border p-3 space-y-3">
+        <label className="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" className="h-4 w-4" checked={sc.enabled} onChange={(e) => setSc({ enabled: e.target.checked })} />
+          <b className="text-sm">🛍️ Big product section (after the cards) — tabs with large product photos</b>
+        </label>
+        <label className="block text-sm font-semibold">Title<input value={sc.title} maxLength={60} onChange={(e) => setSc({ title: e.target.value })} placeholder="Big Winter Sale" className={inp} /></label>
+        <p className="text-xs text-slate-500">Up to 10 tabs; each shows up to 12 products. The tab’s round picture is its first product.</p>
+        {sc.tabs.map((t, ti) => (
+          <div key={ti} className="rounded border p-2 grid sm:grid-cols-[1fr_1.4fr_1fr_auto] gap-2 items-start">
+            <input value={t.label} maxLength={24} placeholder="Tab name" onChange={(e) => setSc({ tabs: sc.tabs.map((x, k) => (k === ti ? { ...x, label: e.target.value } : x)) })} className="border rounded p-2 text-sm" />
+            <select value={t.source} onChange={(e) => setSc({ tabs: sc.tabs.map((x, k) => (k === ti ? { ...x, source: e.target.value } : x)) })} className="border rounded p-2 text-sm">
+              {SOURCES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+            {t.source === 'manual' ? (
+              <textarea rows={3} value={t.products.join('\n')} placeholder={'Gongura Pickle\nKandi Podi'} onChange={(e) => setSc({ tabs: sc.tabs.map((x, k) => (k === ti ? { ...x, products: e.target.value.split('\n') } : x)) })} className="border rounded p-2 text-sm" />
+            ) : (t.source === 'under' || t.source === 'category') ? (
+              <input value={t.value} placeholder={t.source === 'under' ? '199' : 'Pickles / Powders / Snacks / Sweets'} onChange={(e) => setSc({ tabs: sc.tabs.map((x, k) => (k === ti ? { ...x, value: e.target.value } : x)) })} className="border rounded p-2 text-sm" />
+            ) : <span className="text-xs text-slate-400 p-2">automatic</span>}
+            <div className="flex gap-1">
+              <button type="button" onClick={() => { if (ti > 0) { const tabs = [...sc.tabs];[tabs[ti - 1], tabs[ti]] = [tabs[ti], tabs[ti - 1]]; setSc({ tabs }) } }} className="text-xs border rounded px-2 py-1">↑</button>
+              <button type="button" onClick={() => setSc({ tabs: sc.tabs.filter((_, k) => k !== ti) })} className="text-xs text-red-600 px-2 py-1">×</button>
+            </div>
+          </div>
+        ))}
+        {sc.tabs.length < 10 && <button type="button" onClick={() => setSc({ tabs: [...sc.tabs, { label: 'New tab', source: 'deals', value: '', products: [] }] })} className="text-sm font-semibold text-orange-600">+ Add tab</button>}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
