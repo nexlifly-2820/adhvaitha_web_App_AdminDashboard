@@ -13,6 +13,7 @@ export async function POST(request: Request) {
   const o = (await readAppOrders()).find((x) => x.order_id === id);
   if (!o) return NextResponse.json({ success: false, error: 'Only app orders can be shipped from here' }, { status: 404 });
   if (/rejected|cancel/i.test(String(o.status))) return NextResponse.json({ success: false, error: 'This order is cancelled' }, { status: 409 });
+  if (o.paymentStatus === 'pending' || o.paymentStatus === 'failed') return NextResponse.json({ success: false, error: 'This order is not paid yet — only paid or Cash on Delivery orders can be shipped' }, { status: 409 });
   try {
     if (b?.action === 'label') {
       if (!o.shipment_id) throw new Error('Ship the order first');
@@ -21,10 +22,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, label_url: url });
     }
     const r = await shipAppOrder(o);
-    const wasShipped = String(o.status).toLowerCase() === 'shipped';
-    const saved = await updateAppOrder(id, { ...r, status: 'shipped', shipped_at: o.shipped_at || new Date().toISOString(), trackingId: r.awb_code, courierName: r.courier_name });
-    if (!wasShipped && saved) {
-      try { await notifyUser(saved.user_id, { title: 'On the way 🚚', body: `Shipped with ${r.courier_name || 'our courier'} · AWB ${r.awb_code} · ${id}`, data: { orderId: id, type: 'order_status' } }); } catch {}
+    // courier booked → "Packed & ready"; it becomes "On the way" when the courier actually picks it up (webhook)
+    const cur = String(o.status).toLowerCase();
+    const later = ['shipped', 'out_for_delivery', 'delivered', 'returned'].includes(cur);
+    const saved = await updateAppOrder(id, { ...r, ...(later ? {} : { status: 'packing' }), courier_booked_at: o.courier_booked_at || new Date().toISOString(), trackingId: r.awb_code, courierName: r.courier_name });
+    if (!o.awb_code && saved) {
+      try { await notifyUser(saved.user_id, { title: 'Packed & ready 📦', body: `Your order is packed. ${r.courier_name || 'Our courier'} will pick it up soon · AWB ${r.awb_code} · ${id}`, data: { orderId: id, type: 'order_status' } }); } catch {}
     }
     return NextResponse.json({ success: true, ...r });
   } catch (e: any) {

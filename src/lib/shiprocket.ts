@@ -110,6 +110,16 @@ export async function shipAppOrder(o: AppOrder): Promise<ShipResult> {
   let shipmentId = String(o.shipment_id || '');
   if (!shipmentId) {
     const a = parseAddress(o);
+    if (!/^[1-9]\d{5}$/.test(String(a.pin))) throw new Error('This order has no valid 6-digit pincode in the address');
+    if (String(o.customer_phone || '').replace(/\D/g, '').length < 10) throw new Error('This order has no valid 10-digit phone number');
+    // money: items + delivery/packing + tax − discount must equal what the customer pays (COD amount the courier collects)
+    const lines = (o.items || []).map((it) => (Number(it.price) || 0) * (Number(it.qty) || 1));
+    const itemsSum = Math.round(lines.reduce((x, y) => x + y, 0) * 100) / 100;
+    const total = Number(o.total) || Number(o.total_amount) || itemsSum;
+    const ship = Math.round(((Number(o.delivery_fee) || 0) + (Number(o.packing_fee) || 0)) * 100) / 100;
+    let disc = Math.max(0, Number(o.discount) || 0);
+    let extra = Math.round((total - (itemsSum + ship - disc)) * 100) / 100; // GST and any rounding
+    if (extra < 0) { disc = Math.round((disc - extra) * 100) / 100; extra = 0; }
     const units = (o.items || []).reduce((n, it) => n + (Number(it.qty) || 1), 0) || 1;
     const created = await sr('/orders/create/adhoc', {
       order_id: o.order_id,
@@ -130,9 +140,11 @@ export async function shipAppOrder(o: AppOrder): Promise<ShipResult> {
         units: Number(it.qty) || 1, selling_price: Number(it.price) || 0, hsn: 2001,
       })),
       payment_method: o.paymentStatus === 'cod' ? 'COD' : 'Prepaid',
-      shipping_charges: Number(o.delivery_fee) || 0,
-      total_discount: Number(o.discount) || 0,
-      sub_total: Number(o.total) || Number(o.total_amount) || 0,
+      shipping_charges: ship,
+      transaction_charges: extra,
+      giftwrap_charges: 0,
+      total_discount: disc,
+      sub_total: itemsSum,
       length: 20, breadth: 15, height: 12,
       weight: Math.max(0.5, Math.round(units * 0.55 * 10) / 10),
     });
@@ -177,7 +189,8 @@ export async function cancelShiprocketOrder(srOrderId: string) {
 /** Shiprocket status text → our order status (or '' to keep). */
 export function mapCourierStatus(s: string): string {
   const t = String(s || '').toUpperCase();
-  if (/RTO|CANCEL|LOST|DAMAGED/.test(t)) return '';
+  if (/RTO/.test(t) && /DELIVERED/.test(t)) return 'returned';
+  if (/RTO|CANCEL|LOST|DAMAGED|UNDELIVERED|NDR/.test(t)) return '';
   if (/^DELIVERED/.test(t)) return 'delivered';
   if (/OUT FOR DELIVERY/.test(t)) return 'out_for_delivery';
   if (/PICKED|IN TRANSIT|SHIPPED|REACHED|DESTINATION|HUB|DISPATCH/.test(t)) return 'shipped';

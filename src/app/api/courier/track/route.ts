@@ -9,8 +9,9 @@ const TEXT: Record<string, [string, string]> = {
   shipped: ['On the way 🚚', 'Your order has been picked up by the courier'],
   out_for_delivery: ['Out for delivery 🛵', 'Your order will reach you today'],
   delivered: ['Delivered 💛', 'Enjoy your homemade treats! Tap to rate your order'],
+  returned: ['Order returned', 'Your parcel came back to us. We will contact you about it'],
 };
-const RANK: Record<string, number> = { pending: 0, placed: 0, accepted: 1, packing: 2, shipped: 3, out_for_delivery: 4, delivered: 5 };
+const RANK: Record<string, number> = { pending: 0, placed: 0, accepted: 1, packing: 2, shipped: 3, out_for_delivery: 4, delivered: 5, returned: 6 };
 
 // Shiprocket → Settings → Webhooks:  URL https://admin.adhvaithafoods.in/api/courier/track
 // token = SHIPROCKET_WEBHOOK_TOKEN (Shiprocket sends it in the x-api-key header)
@@ -40,13 +41,18 @@ export async function POST(request: Request) {
   if (b?.courier_name) patch.courier_name = b.courier_name;
   if (/PICKED|IN TRANSIT|SHIPPED|OUT FOR|DELIVERED/i.test(courierStatus)) patch.picked_up = true;
   if (/RTO/i.test(courierStatus)) patch.rto = true;
+  if (/UNDELIVERED|NDR|FAILED/i.test(courierStatus)) patch.delivery_attempt_failed = true;
 
   const next = mapCourierStatus(courierStatus);
   const cur = String(o.status || '').toLowerCase();
   const moved = next && !/rejected|cancel/.test(cur) && (RANK[next] ?? -1) > (RANK[cur] ?? -1);
   if (moved) {
     patch.status = next;
-    if (next === 'delivered') patch.delivered_at = new Date().toISOString();
+    if (next === 'delivered') {
+      patch.delivered_at = new Date().toISOString();
+      if (o.paymentStatus === 'cod') { patch.paymentStatus = 'paid'; patch.cod_collected = true; patch.cod_collected_at = patch.delivered_at; }
+    }
+    if (next === 'returned') patch.returned_at = new Date().toISOString();
   }
   const saved = await updateAppOrder(o.order_id, patch);
   if (moved && saved && TEXT[next]) {
