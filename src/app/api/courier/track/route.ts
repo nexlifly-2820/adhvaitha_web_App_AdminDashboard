@@ -15,9 +15,11 @@ const RANK: Record<string, number> = { pending: 0, placed: 0, accepted: 1, packi
 // Shiprocket → Settings → Webhooks:  URL https://admin.adhvaithafoods.in/api/courier/track
 // token = SHIPROCKET_WEBHOOK_TOKEN (Shiprocket sends it in the x-api-key header)
 export async function POST(request: Request) {
-  const want = process.env.SHIPROCKET_WEBHOOK_TOKEN || '';
-  const got = request.headers.get('x-api-key') || new URL(request.url).searchParams.get('token') || '';
-  if (!want || got !== want) return NextResponse.json({ ok: false }, { status: 401 });
+  const want = String(process.env.SHIPROCKET_WEBHOOK_TOKEN || '').trim();
+  const auth = String(request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  const got = String(request.headers.get('x-api-key') || auth || new URL(request.url).searchParams.get('token') || '').trim();
+  if (!want) return NextResponse.json({ ok: false, error: 'SHIPROCKET_WEBHOOK_TOKEN is not set on the admin (Vercel) — add it and redeploy' }, { status: 401 });
+  if (got !== want) return NextResponse.json({ ok: false, error: 'token does not match' }, { status: 401 });
 
   const b = await request.json().catch(() => ({}));
   const awb = String(b?.awb || '');

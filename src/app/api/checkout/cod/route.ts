@@ -4,7 +4,7 @@ import { notifyUser } from '@/lib/fcm';
 import { guardCheckout } from '@/lib/checkoutGuard';
 import { readDoc } from '@/lib/reviewInbox';
 import { sendOrderEmail } from '@/lib/orderEmail';
-import { readShopSettings, pinMatches } from '@/lib/shopSettings';
+import { deliveryProblem } from '@/lib/deliveryCheck';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,12 +17,9 @@ export async function POST(request: Request) {
       const store = await readDoc('web_store').catch(() => null);
       if (store?.codEnabled === false) return NextResponse.json({ success: false, error: 'Cash on Delivery is not available on the website right now. Please pay online.' }, { status: 400 });
     }
-    const pin = String(b?.address?.pincode || '').replace(/\D/g, '');
-    if (pin) {
-      const ss = await readShopSettings();
-      if (pinMatches(ss.blockedPincodes, pin)) return NextResponse.json({ success: false, error: `Sorry, we don't deliver to ${pin} yet` }, { status: 400 });
-      if (pinMatches(ss.codBlockedPincodes, pin)) return NextResponse.json({ success: false, error: `Cash on Delivery is not available for ${pin}. Please pay online.` }, { status: 400 });
-    }
+    // same rules as the pincode check: Shiprocket couriers + admin blocked lists
+    const problem = await deliveryProblem(String(b?.address?.pincode || b?.address?.pinCode || b?.address?.pin || b?.pincode || ''), true);
+    if (problem) return NextResponse.json({ success: false, error: problem }, { status: 400 });
     const stop = await guardCheckout(request, b, order);
     if (stop) return stop;
     if (!order.items.length) return NextResponse.json({ success: false, error: 'Your cart is empty' }, { status: 400 });
