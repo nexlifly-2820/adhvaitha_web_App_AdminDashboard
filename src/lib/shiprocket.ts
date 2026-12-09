@@ -41,15 +41,47 @@ async function sr(path: string, body?: any, method = 'POST') {
   return j;
 }
 
-/** Courier check for a pincode (needs SHIPROCKET_PICKUP_PINCODE = your pickup pincode). */
-export async function shiprocketServiceability(deliveryPin: string, cod = true) {
-  const pickup = String(process.env.SHIPROCKET_PICKUP_PINCODE || '').replace(/\D/g, '')
-  if (!shiprocketReady() || pickup.length !== 6) return null
-  const j = await sr(`/courier/serviceability/?pickup_postcode=${pickup}&delivery_postcode=${deliveryPin}&weight=0.5&cod=${cod ? 1 : 0}`, undefined, 'GET')
-  const list: any[] = Array.isArray(j?.data?.available_courier_companies) ? j.data.available_courier_companies : []
-  if (!list.length) return { deliverable: false, cod: false, days: 0 }
-  const days = Math.min(...list.map((c) => Number(c?.estimated_delivery_days) || 99))
-  return { deliverable: true, cod: list.some((c) => Number(c?.cod) === 1), days: days === 99 ? 0 : days }
+let pickupPinCache: { pin: string; at: number } | null = null
+/** Your pickup pincode: SHIPROCKET_PICKUP_PINCODE, or read from your Shiprocket pickup address. */
+async function pickupPincode(): Promise<string> {
+  const env = String(process.env.SHIPROCKET_PICKUP_PINCODE || '').replace(/\D/g, '')
+  if (env.length === 6) return env
+  if (pickupPinCache && Date.now() - pickupPinCache.at < 12 * 3600 * 1000) return pickupPinCache.pin
+  try {
+    const j = await sr('/settings/company/pickup', undefined, 'GET')
+    const list: any[] = j?.data?.shipping_address || []
+    const want = (process.env.SHIPROCKET_PICKUP || 'Primary').toLowerCase()
+    const hit = list.find((x) => String(x?.pickup_location || '').toLowerCase() === want) || list.find((x) => Number(x?.is_primary_location) === 1) || list[0]
+    const pin = String(hit?.pin_code || '').replace(/\D/g, '')
+    if (pin.length === 6) { pickupPinCache = { pin, at: Date.now() }; return pin }
+  } catch { /* fall through */ }
+  return ''
+}
+
+async function couriers(pickup: string, pin: string, cod: boolean): Promise<any[]> {
+  const j = await sr(`/courier/serviceability/?pickup_postcode=${pickup}&delivery_postcode=${pin}&weight=0.5&cod=${cod ? 1 : 0}`, undefined, 'GET')
+  return Array.isArray(j?.data?.available_courier_companies) ? j.data.available_courier_companies : []
+}
+
+/**
+ * Courier check for a pincode through Shiprocket: every pincode any Shiprocket courier
+ * serves is deliverable; COD only where a courier offers COD there.
+ * Returns null when Shiprocket isn't set up (then the admin's own rules are used).
+ */
+export async function shiprocketServiceability(deliveryPin: string, _cod = true) {
+  if (!shiprocketReady()) return null
+  const pickup = await pickupPincode()
+  if (pickup.length !== 6) return null
+  const [prepaid, codList] = await Promise.all([couriers(pickup, deliveryPin, false), couriers(pickup, deliveryPin, true).catch(() => [])])
+  const all = [...prepaid, ...codList]
+  if (!all.length) return { deliverable: false, cod: false, days: 0, couriers: 0 }
+  const days = Math.min(...all.map((c) => Number(c?.estimated_delivery_days) || 99))
+  return {
+    deliverable: true,
+    cod: codList.length > 0 && codList.some((c) => Number(c?.cod) === 1 || c?.cod === true || c?.cod === undefined),
+    days: days === 99 ? 0 : days,
+    couriers: new Set(all.map((c) => c?.courier_company_id)).size,
+  }
 }
 
 /** Kept for older code. */
