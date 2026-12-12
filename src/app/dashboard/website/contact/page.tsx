@@ -24,16 +24,17 @@ export default function ContactManagement() {
           setData(actualData);
         } else {
           // DEFAULT DATA
+          // Real business details (same as GST / the website footer) — never sample data.
           setData({
-            phone: '+91 98765 43210',
-            email: 'hello@adhvaithafoods.in',
-            address: '123 Heritage Lane, Jubilee Hills, Hyderabad, Telangana 500033',
-            whatsapp: '+91 98765 43210',
+            phone: '+91 93939 34200',
+            email: 'adhvaithafoods6@gmail.com',
+            address: 'Plot No. 261, Survey No. 1, 9, Deshmukhi Road, Deshmukhi, Yadadri Bhuvanagiri, Telangana 508284',
+            whatsapp: '+91 93939 34200',
             socials: {
-              instagram: 'https://instagram.com/adhvaithafoods',
-              facebook: 'https://facebook.com/adhvaithafoods',
+              instagram: '',
+              facebook: '',
             },
-            workingHours: 'Mon - Sat: 9:00 AM - 6:00 PM'
+            workingHours: 'Mon - Sun: 9:00 AM - 6:00 PM'
           });
         }
       } catch (error) {

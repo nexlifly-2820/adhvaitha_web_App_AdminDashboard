@@ -13,7 +13,8 @@ import {
   HelpCircle,
   ShoppingBag,
   Store,
-  BookMarked
+  BookMarked,
+  Mail
 } from 'lucide-react'
 
 const navItems = [
@@ -27,6 +28,7 @@ const navItems = [
   { title: 'Recipes display', icon: FileText, href: '/dashboard/website/recipes' },
   { title: 'Recipes page', icon: BookMarked, href: '/dashboard/website/recipes-page' },
   { title: 'Contact info', icon: Phone, href: '/dashboard/website/contact' },
+  { title: 'Newsletter subscribers', icon: Mail, href: '/dashboard/website/subscribers' },
 ]
 
 export default function WebSidebar() {
