@@ -14,7 +14,8 @@ import {
   ShoppingBag,
   Store,
   BookMarked,
-  Mail
+  Mail,
+  ChefHat
 } from 'lucide-react'
 
 const navItems = [
@@ -25,6 +26,7 @@ const navItems = [
   { title: 'FAQ', icon: HelpCircle, href: '/dashboard/website/faq' },
   { title: 'Gallery', icon: ImageIcon, href: '/dashboard/website/gallery' },
   { title: 'Products (shared)', icon: BookOpen, href: '/dashboard/website/products' },
+  { title: 'Recipe book (website)', icon: ChefHat, href: '/dashboard/website/recipe-book' },
   { title: 'Recipes display', icon: FileText, href: '/dashboard/website/recipes' },
   { title: 'Recipes page', icon: BookMarked, href: '/dashboard/website/recipes-page' },
   { title: 'Contact info', icon: Phone, href: '/dashboard/website/contact' },
