@@ -5,7 +5,17 @@ export function uidForEmail(email: string) {
   return 'USER-' + email.trim().toLowerCase().replace(/@/g, '_').replace(/\./g, '_')
 }
 
-export interface Customer { k: 'cust'; uid: string; email: string; name?: string }
+export interface Customer { k: 'cust'; uid: string; email: string; phone?: string; name?: string }
+
+// WhatsApp logins: id from the verified WhatsApp number (digits only, with country code).
+export function uidForPhone(phone: string) {
+  return 'USER-PH-' + phone.replace(/\D/g, '')
+}
+
+export async function issuePhoneToken(phone: string, name: string) {
+  const p = phone.replace(/\D/g, '')
+  return signToken({ k: 'cust', uid: uidForPhone(p), email: '', phone: p, name: name.slice(0, 60) }, 180)
+}
 
 export async function issueCustomerToken(email: string, name: string) {
   const e = email.trim().toLowerCase()

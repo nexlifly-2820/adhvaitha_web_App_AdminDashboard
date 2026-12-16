@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { BIGROCK_API_URL, fetchApi } from '@/lib/api-client';
+import { readDoc } from '@/lib/reviewInbox';
+import { waEnv } from '@/lib/whatsapp';
 import { DEFAULT_WALL } from '@/app/dashboard/app/settings/components/loginWallDefaults';
 
 export const dynamic = 'force-dynamic';
@@ -17,6 +19,16 @@ async function wallPhotos(): Promise<string[]> {
   return DEFAULT_WALL.map((p) => p.url);
 }
 
+// which WhatsApp login the app/website should show (admin > WhatsApp login)
+async function whatsappLogin() {
+  try {
+    const d = await readDoc('login_method');
+    return { enabled: d?.whatsappEnabled !== false, mode: d?.mode === 'wa_otp' ? 'wa_otp' : 'wa_verify', number: waEnv().number };
+  } catch {
+    return { enabled: true, mode: 'wa_verify', number: waEnv().number };
+  }
+}
+
 export async function GET() {
   try {
     const targetUrl = `${BIGROCK_API_URL}/auth.php?action=login_config`;
@@ -27,7 +39,7 @@ export async function GET() {
 
     if (res.ok) {
       const data = await res.json();
-      return NextResponse.json({ ...data, wall: await wallPhotos() }, { headers: { 'Cache-Control': 'no-store' } });
+      return NextResponse.json({ ...data, wall: await wallPhotos(), whatsapp: await whatsappLogin() }, { headers: { 'Cache-Control': 'no-store' } });
     }
     throw new Error('Backend failed');
   } catch (error: any) {
@@ -50,7 +62,8 @@ export async function GET() {
         otpLength: 6,
         resendSeconds: 30
       },
-      wall: await wallPhotos()
+      wall: await wallPhotos(),
+      whatsapp: await whatsappLogin()
     });
   }
 }

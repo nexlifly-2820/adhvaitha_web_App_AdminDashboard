@@ -14,7 +14,8 @@ import {
   Star,
   Gift,
   Smartphone,
-  Truck
+  Truck,
+  KeyRound
 } from 'lucide-react'
 
 const navItems = [
@@ -27,6 +28,7 @@ const navItems = [
   { title: 'Notifications', icon: Bell, href: '/dashboard/app/notifications' },
   { title: 'Customer CRM', icon: MessageSquare, href: '/dashboard/app/crm' },
   { title: 'Reviews', icon: Star, href: '/dashboard/app/reviews' },
+  { title: 'WhatsApp Login', icon: KeyRound, href: '/dashboard/app/whatsapp-login' },
   { title: 'Shop Settings', icon: Truck, href: '/dashboard/app/shop-settings' },
   { title: 'System Settings', icon: Settings, href: '/dashboard/app/settings' },
 ]
