@@ -106,3 +106,20 @@ export function orderFromCheckout(b: any, method: string, extra: Partial<AppOrde
     ...extra,
   };
 }
+
+/** Moves every order of one account to another (used when a customer links an older email account). */
+export async function moveOrders(fromUid: string, toUid: string, email: string): Promise<number> {
+  if (!fromUid || !toUid || fromUid === toUid) return 0;
+  const list = await readAppOrders();
+  let n = 0;
+  for (const o of list) {
+    if (o.user_id === fromUid) {
+      o.user_id = toUid;
+      if (!o.email) o.email = email;
+      o.updated_at = new Date().toISOString();
+      n++;
+    }
+  }
+  if (n) await writeAppOrders(list);
+  return n;
+}

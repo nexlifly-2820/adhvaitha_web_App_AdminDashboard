@@ -1,4 +1,5 @@
 import { hmac, signToken, verifyToken } from '@/lib/authToken'
+import { linkedEmailForUid, linkedUidForEmail } from '@/lib/accountLinks'
 
 // Same id the app uses: UserManager.currentUserId for email logins.
 export function uidForEmail(email: string) {
@@ -13,13 +14,31 @@ export function uidForPhone(phone: string) {
 }
 
 export async function issuePhoneToken(phone: string, name: string) {
+  return (await phoneLogin(phone, name)).token
+}
+
+/** Token + user for a WhatsApp login (includes the email if an older email account was linked). */
+export async function phoneLogin(phone: string, name: string) {
   const p = phone.replace(/\D/g, '')
-  return signToken({ k: 'cust', uid: uidForPhone(p), email: '', phone: p, name: name.slice(0, 60) }, 180)
+  const uid = uidForPhone(p)
+  const email = await linkedEmailForUid(uid)
+  const n = name.slice(0, 60)
+  return {
+    token: await signToken({ k: 'cust', uid, email, phone: p, name: n }, 180),
+    user: { id: uid, phone: p, email, name: n },
+  }
+}
+
+/** Account id for an email login: the linked WhatsApp account if the customer linked one. */
+export async function uidForEmailLogin(email: string) {
+  return (await linkedUidForEmail(email)) || uidForEmail(email)
 }
 
 export async function issueCustomerToken(email: string, name: string) {
   const e = email.trim().toLowerCase()
-  return signToken({ k: 'cust', uid: uidForEmail(e), email: e, name: name.slice(0, 60) }, 180)
+  const uid = await uidForEmailLogin(e)
+  const phone = uid.startsWith('USER-PH-') ? uid.slice(8) : undefined
+  return signToken({ k: 'cust', uid, email: e, ...(phone ? { phone } : {}), name: name.slice(0, 60) }, 180)
 }
 
 /** The logged-in customer from "Authorization: Bearer <token>", or null. */

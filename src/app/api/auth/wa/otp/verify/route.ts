@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { issuePhoneToken, uidForPhone } from '@/lib/customerAuth'
+import { phoneLogin } from '@/lib/customerAuth'
 import { otpHash, readSessions, writeSessions } from '@/lib/waLogin'
 
 export const dynamic = 'force-dynamic'
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     }
     s.done = true
     await writeSessions(all)
-    return NextResponse.json({ success: true, token: await issuePhoneToken(s.phone, s.name), user: { id: uidForPhone(s.phone), phone: s.phone, email: '', name: s.name } })
+    return NextResponse.json({ success: true, ...(await phoneLogin(s.phone, s.name)) })
   } catch {
     return NextResponse.json({ success: false, error: 'Could not check the code. Please try again.' }, { status: 500 })
   }

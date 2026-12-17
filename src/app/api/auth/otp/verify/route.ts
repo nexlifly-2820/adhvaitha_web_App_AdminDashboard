@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { otpHash, otpKey, readOtps, writeOtps } from '@/lib/otpStore'
 import { BIGROCK_API_URL } from '@/lib/api-client'
-import { issueCustomerToken, uidForEmail } from '@/lib/customerAuth'
+import { issueCustomerToken, uidForEmailLogin } from '@/lib/customerAuth'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     const ok = async () => NextResponse.json({
       success: true,
       token: await issueCustomerToken(email, name),
-      user: { id: uidForEmail(email), email, name },
+      user: { id: await uidForEmailLogin(email), email, name },
     })
 
     if (process.env.TEST_LOGIN_EMAIL && email === process.env.TEST_LOGIN_EMAIL.trim().toLowerCase() && process.env.TEST_LOGIN_CODE) {
