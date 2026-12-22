@@ -3,6 +3,7 @@ import { readCustomer } from '@/lib/customerAuth';
 import { readAppOrders } from '@/lib/appOrders';
 import { cancelAppOrder } from '@/lib/orderActions';
 import { sendOrderEmail } from '@/lib/orderEmail';
+import { sendOrderWhatsApp } from '@/lib/orderWhatsApp';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const r = await cancelAppOrder(id, { by: 'customer', reason: reason ? `Cancelled by customer: ${reason}` : 'Cancelled by customer' });
   if (!r.ok) return NextResponse.json({ success: false, error: r.error }, { status: 409 });
   await sendOrderEmail(r.order || o, 'rejected');
+  await sendOrderWhatsApp(r.order || o, 'rejected');
   return NextResponse.json({
     success: true,
     refundStatus: r.order?.refund_status || 'none',

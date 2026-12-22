@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server'
 import { readShopSettings, writeShopSettings } from '@/lib/shopSettings'
 import { emailReady } from '@/lib/orderEmail'
+import { waReady } from '@/lib/orderWhatsApp'
 
 export const dynamic = 'force-dynamic'
 
 // Admin → Shop Settings (protected by the admin login in middleware)
 export async function GET() {
-  return NextResponse.json({ success: true, data: await readShopSettings(), emailReady: emailReady() })
+  return NextResponse.json({ success: true, data: await readShopSettings(), emailReady: emailReady(), waReady: waReady() })
 }
 
 export async function POST(request: Request) {

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { readAppOrders, updateAppOrder } from '@/lib/appOrders';
 import { mapCourierStatus } from '@/lib/shiprocket';
 import { notifyUser } from '@/lib/fcm';
+import { sendOrderWhatsApp } from '@/lib/orderWhatsApp';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,7 +58,10 @@ export async function POST(request: Request) {
   const saved = await updateAppOrder(o.order_id, patch);
   if (moved && saved && TEXT[next]) {
     try { await notifyUser(saved.user_id, { title: TEXT[next][0], body: `${TEXT[next][1]} · ${saved.order_id}`, data: { orderId: saved.order_id, type: 'order_status' } }); } catch {}
+    if (next === 'shipped' || next === 'out_for_delivery' || next === 'delivered') await sendOrderWhatsApp(saved, next);
   }
+  // order was marked shipped by hand before the tracking number existed → send the WhatsApp message now (sent once)
+  if (!moved && saved && (saved.status === 'shipped' || saved.status === 'out_for_delivery') && saved.awb_code) await sendOrderWhatsApp(saved, saved.status as any);
   return NextResponse.json({ ok: true });
 }
 

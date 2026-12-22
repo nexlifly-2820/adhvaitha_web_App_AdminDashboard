@@ -13,6 +13,8 @@ type S = {
   orderEmails: boolean
   popularSearches: string[]
   fssai: string
+  waOrderMessages: { placed: boolean; shipped: boolean; out_for_delivery: boolean; delivered: boolean; rejected: boolean; alert: boolean }
+  waAlertNumbers: string[]
 }
 
 export default function ShopSettingsPage() {
@@ -20,6 +22,8 @@ export default function ShopSettingsPage() {
   const [blocked, setBlocked] = useState('')
   const [codBlocked, setCodBlocked] = useState('')
   const [searches, setSearches] = useState('')
+  const [alertNums, setAlertNums] = useState('')
+  const [waReady, setWaReady] = useState(false)
   const [emailReady, setEmailReady] = useState(false)
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState('')
@@ -35,6 +39,8 @@ export default function ShopSettingsPage() {
         setCodBlocked((j.data.codBlockedPincodes || []).join(', '))
         setSearches((j.data.popularSearches || []).join('\n'))
         setEmailReady(Boolean(j.emailReady))
+        setWaReady(Boolean(j.waReady))
+        setAlertNums((j.data.waAlertNumbers || []).join('\n'))
       })
       .catch(() => setErr('Could not load. Check your internet.'))
   }, [])
@@ -45,7 +51,7 @@ export default function ShopSettingsPage() {
     try {
       const r = await fetch('/api/admin/shop-settings', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...s, blockedPincodes: blocked, codBlockedPincodes: codBlocked, popularSearches: searches }),
+        body: JSON.stringify({ ...s, blockedPincodes: blocked, codBlockedPincodes: codBlocked, popularSearches: searches, waAlertNumbers: alertNums }),
       })
       const j = await r.json()
       if (j.success) {
@@ -53,6 +59,7 @@ export default function ShopSettingsPage() {
         setBlocked((j.data.blockedPincodes || []).join(', '))
         setCodBlocked((j.data.codBlockedPincodes || []).join(', '))
         setSearches((j.data.popularSearches || []).join('\n'))
+        setAlertNums((j.data.waAlertNumbers || []).join('\n'))
         setMsg('Saved. The app picks it up within a minute.')
       } else setMsg(j.error || 'Could not save')
     } catch { setMsg('Could not save. Check your internet.') }
@@ -111,6 +118,34 @@ export default function ShopSettingsPage() {
           {emailReady
             ? '✓ E-mail is connected.'
             : 'Not connected yet: create a free Resend account, verify adhvaithafoods.in, then add RESEND_API_KEY and MAIL_FROM (e.g. AmbhuJakshi <orders@adhvaithafoods.in>) in Vercel → Environment Variables and redeploy.'}
+        </p>
+      </div>
+
+      <div className="bg-white rounded-xl border p-4 sm:p-6 space-y-4">
+        <h3 className="font-semibold">WhatsApp order messages</h3>
+        <p className="text-sm text-slate-500">Sent automatically for website and app orders, using the templates approved in WhatsApp Manager. A message is only sent after its template shows “Active”.</p>
+        <div className="grid sm:grid-cols-2 gap-2">
+          {([
+            ['placed', 'Order placed (order_placed)'],
+            ['shipped', 'Shipped, with Track order (order_shipped)'],
+            ['out_for_delivery', 'Out for delivery (order_out_for_delivery)'],
+            ['delivered', 'Delivered (order_delivered)'],
+            ['rejected', 'Cancelled + refund (order_cancelled)'],
+            ['alert', 'New order alert to the numbers below (new_order_alert)'],
+          ] as const).map(([k, label]) => (
+            <label key={k} className="flex items-start gap-2 text-sm cursor-pointer">
+              <input type="checkbox" className="mt-0.5 h-4 w-4" checked={s.waOrderMessages?.[k] !== false}
+                onChange={(e) => set({ waOrderMessages: { ...(s.waOrderMessages || {} as any), [k]: e.target.checked } })} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+        <label className="block text-sm font-semibold">New order alert numbers
+          <span className="block font-normal text-slate-500">One number per line with country code, e.g. 919876543210 (up to 10). Not the business WhatsApp number itself.</span>
+          <textarea value={alertNums} onChange={(e) => setAlertNums(e.target.value)} rows={4} placeholder={'919876543210\n919812345678'} className="mt-1 w-full border rounded-lg p-2 text-sm font-normal" />
+        </label>
+        <p className={`text-sm ${waReady ? 'text-green-700' : 'text-amber-700'}`}>
+          {waReady ? 'WhatsApp is connected.' : 'Not connected: WA_ACCESS_TOKEN and WA_PHONE_NUMBER_ID are missing in Vercel.'}
         </p>
       </div>
 

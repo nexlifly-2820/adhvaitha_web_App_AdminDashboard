@@ -12,6 +12,10 @@ export interface ShopSettings {
   orderEmails: boolean
   popularSearches: string[]
   fssai: string
+  /** WhatsApp order messages on/off (templates must be approved in WhatsApp Manager) */
+  waOrderMessages: { placed: boolean; shipped: boolean; out_for_delivery: boolean; delivered: boolean; rejected: boolean; alert: boolean }
+  /** numbers that get the "New order" alert, e.g. 919876543210 */
+  waAlertNumbers: string[]
 }
 
 export const DEFAULT_SHOP_SETTINGS: ShopSettings = {
@@ -23,6 +27,8 @@ export const DEFAULT_SHOP_SETTINGS: ShopSettings = {
   giftEnabled: true,
   orderEmails: true,
   fssai: '',
+  waOrderMessages: { placed: true, shipped: true, out_for_delivery: true, delivered: true, rejected: true, alert: true },
+  waAlertNumbers: [],
   popularSearches: ['Mango pickle', 'Gongura', 'Avakaya', 'Podi', 'Sweets', 'Chicken pickle'],
 }
 
@@ -31,6 +37,13 @@ const pins = (v: any) =>
     .map((x: any) => String(x).replace(/\D/g, ''))
     .filter((x: string) => x.length >= 3 && x.length <= 6)
     .slice(0, 2000)
+
+// "New order" alert numbers: digits only, 10-digit Indian numbers get 91 in front, up to 10 numbers
+const alertNumbers = (v: any) =>
+  Array.from(new Set((Array.isArray(v) ? v : String(v ?? '').split(/[\n,]+/))
+    .map((x: any) => { let n = String(x).replace(/\D/g, ''); if (n.length === 11 && n.startsWith('0')) n = n.slice(1); if (n.length === 10) n = '91' + n; return n })
+    .filter((n: string) => n.length >= 11 && n.length <= 15)))
+    .slice(0, 10)
 
 const words = (v: any) =>
   (Array.isArray(v) ? v : String(v ?? '').split(/\n|,/))
@@ -55,6 +68,12 @@ export function cleanShopSettings(d: any, base: ShopSettings = DEFAULT_SHOP_SETT
     orderEmails: d?.orderEmails === undefined ? base.orderEmails : d.orderEmails !== false,
     popularSearches: d?.popularSearches === undefined ? base.popularSearches : words(d.popularSearches),
     fssai: d?.fssai === undefined ? base.fssai : String(d.fssai).replace(/[^0-9A-Za-z ]/g, '').trim().slice(0, 20),
+    waOrderMessages: (() => {
+      const b = base.waOrderMessages || DEFAULT_SHOP_SETTINGS.waOrderMessages, v = d?.waOrderMessages || {}
+      const pick = (k: keyof ShopSettings['waOrderMessages']) => (v[k] === undefined ? b[k] !== false : v[k] !== false)
+      return { placed: pick('placed'), shipped: pick('shipped'), out_for_delivery: pick('out_for_delivery'), delivered: pick('delivered'), rejected: pick('rejected'), alert: pick('alert') }
+    })(),
+    waAlertNumbers: d?.waAlertNumbers === undefined ? (base.waAlertNumbers || []) : alertNumbers(d.waAlertNumbers),
   }
 }
 

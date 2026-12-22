@@ -4,6 +4,7 @@ import { notifyUser } from '@/lib/fcm';
 import { guardCheckout } from '@/lib/checkoutGuard';
 import { readDoc } from '@/lib/reviewInbox';
 import { sendOrderEmail } from '@/lib/orderEmail';
+import { sendOrderPlacedWhatsApp } from '@/lib/orderWhatsApp';
 import { deliveryProblem } from '@/lib/deliveryCheck';
 
 export const dynamic = 'force-dynamic';
@@ -27,6 +28,7 @@ export async function POST(request: Request) {
     await mirrorToOrdersPhp(order);
     await notifyUser(order.user_id, { title: 'Order placed 🎉', body: `Thank you! Order ${order.order_id} is confirmed — pay ₹${Math.round(order.total)} on delivery.`, data: { orderId: order.order_id, type: 'order_placed' } });
     await sendOrderEmail(order, 'placed');
+    await sendOrderPlacedWhatsApp(order);
     return NextResponse.json({ success: true, order: { id: order.order_id, orderId: order.order_id, status: 'Placed', paymentMethod: 'Cash on Delivery', total: order.total } });
   } catch (e: any) {
     return NextResponse.json({ success: false, error: e?.message || 'Could not place the order' }, { status: 500 });

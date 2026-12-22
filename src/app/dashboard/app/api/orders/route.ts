@@ -5,6 +5,7 @@ import { cancelAppOrder } from '@/lib/orderActions';
 import { readAppOrders, updateAppOrder } from '@/lib/appOrders';
 import { notifyUser } from '@/lib/fcm';
 import { sendOrderEmail, type OrderEmailKind } from '@/lib/orderEmail';
+import { sendOrderWhatsApp } from '@/lib/orderWhatsApp';
 
 const EMAIL_KINDS: string[] = ['shipped', 'out_for_delivery', 'delivered'];
 
@@ -67,14 +68,14 @@ export async function POST(request: Request) {
        // cancelling an app order also refunds online payments and cancels the courier
        if (before && orderData.status === 'rejected' && !/rejected|cancel/i.test(String(before.status))) {
          const r = await cancelAppOrder(String(documentId), { by: 'admin', reason: String(orderData.rejectionReason || 'Cancelled by Adhvaitha') });
-         if (r.ok) await sendOrderEmail((r as any).order || before, 'rejected');
+         if (r.ok) { await sendOrderEmail((r as any).order || before, 'rejected'); await sendOrderWhatsApp((r as any).order || before, 'rejected'); }
          return NextResponse.json({ success: r.ok, error: r.error, message: 'Order cancelled' }, { status: r.ok ? 200 : 409 });
        }
        if (before && orderData.status === 'delivered' && !before.delivered_at) orderData.delivered_at = new Date().toISOString();
        const updatedApp = await updateAppOrder(String(documentId), orderData);
        if (updatedApp) {
          if (orderData.status && orderData.status !== before?.status) await notifyStatus(updatedApp.user_id, updatedApp.order_id, String(orderData.status));
-         if (orderData.status && orderData.status !== before?.status && EMAIL_KINDS.includes(String(orderData.status))) await sendOrderEmail(updatedApp, String(orderData.status) as OrderEmailKind);
+         if (orderData.status && orderData.status !== before?.status && EMAIL_KINDS.includes(String(orderData.status))) { await sendOrderEmail(updatedApp, String(orderData.status) as OrderEmailKind); await sendOrderWhatsApp(updatedApp, String(orderData.status) as any); }
          try { await postApi('/orders.php', { ...updatedApp, ...orderData, order_id: documentId }); } catch {}
          return NextResponse.json({ success: true, message: 'Order updated successfully' }, { status: 200 });
        }

@@ -89,6 +89,7 @@ export function orderFromCheckout(b: any, method: string, extra: Partial<AppOrde
     user_id: str(b?.userId, 120),
     customer_name: str(a.name || b?.customerName, 80) || 'Customer',
     customer_phone: str(a.phone || b?.phone, 20),
+    city: str(a.city, 60),
     email: str(b?.email, 120),
     shipping_address: addressLine || str(b?.addressText, 500),
     items,
