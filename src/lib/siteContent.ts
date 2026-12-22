@@ -129,6 +129,7 @@ export const SECTIONS: Section[] = [
     fields: [
       f('kicker', 'Small line on top', 'FRESH FROM THE PANTRY'), f('title', 'Title', "Amma's Pantry Shelf"),
       f('sub', 'Line under the title', 'Tap a jar to take it off the shelf'), f('viewAll', 'Link text', 'View all groceries'),
+      f('style', 'Shelf look: 3d or flat', '3d'),
     ],
   },
   {
