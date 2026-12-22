@@ -124,6 +124,14 @@ export const SECTIONS: Section[] = [
     }],
   },
   {
+    key: 'app_pantry', group: 'App', title: 'App home · Pantry Shelf (Groceries)', toggle: true,
+    help: 'The wooden pantry shelf with glass jars. Jars, sizes and prices come from Products with category Groceries.',
+    fields: [
+      f('kicker', 'Small line on top', 'FRESH FROM THE PANTRY'), f('title', 'Title', "Amma's Pantry Shelf"),
+      f('sub', 'Line under the title', 'Tap a jar to take it off the shelf'), f('viewAll', 'Link text', 'View all groceries'),
+    ],
+  },
+  {
     key: 'app_store', group: 'App', title: 'App home · Best Sellers block', toggle: true,
     help: 'The terrace story banner, offer chips, store tiles, combo banner and Amma’s Bestsellers row. Prices always come from Products.',
     fields: [
