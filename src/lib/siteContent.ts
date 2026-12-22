@@ -57,6 +57,55 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
+    key: 'web_how', group: 'Website', title: 'How We Make It page', toggle: false,
+    help: 'The process steps (timeline) and the podi varieties pop-up cards on the How We Make It page.',
+    fields: [],
+    lists: [
+      {
+        key: 'steps', label: 'Process steps', itemLabel: (i) => `Step ${i + 1}`,
+        fields: [f('t', 'Step title'), f('te', 'Small label'), f('b', 'Text', '', 'long'), f('p1', 'Main photo', '', 'image')],
+        defaults: [
+          { t: 'WASH & PREP', te: 'PURITY', p1: '/images/process/washing-prep.jpg' },
+          { t: 'DRY & CURE', te: 'SLOW CURED', p1: '/images/process/sun-drying.jpg' },
+          { t: 'FRESH GRIND', te: 'FRESH GROUND', p1: '/images/process/stone-grinding.jpg' },
+          { t: 'HAND PACKED', te: 'HAND PACKED', p1: '' },
+        ],
+      },
+      {
+        key: 'podis', label: 'Podi varieties', itemLabel: (i) => `Podi ${i + 1}`,
+        fields: [f('name', 'Name'), f('kanji', 'Big name in pop-up'), f('tagA', 'Tag 1'), f('tagB', 'Tag 2'), f('desc', 'Text', '', 'long'), f('img', 'Picture', '', 'image')],
+        defaults: [
+          { name: 'KANDI PODI', kanji: 'KANDI PODI', tagA: 'ROASTED TOOR DAL', tagB: 'GUNPOWDER', img: '/images/cutouts/podi-1.png' },
+          { name: 'KARIVEPAKU', kanji: 'KARIVEPAKU', tagA: 'CURRY LEAF', tagB: 'AROMATIC', img: '/images/cutouts/podi-2.png' },
+          { name: 'NUVVULA PODI', kanji: 'NUVVULA PODI', tagA: 'ROASTED SESAME', tagB: 'EARTHY', img: '/images/cutouts/podi-3.png' },
+          { name: 'VELLULLI KARAM', kanji: 'VELLULLI KARAM', tagA: 'GARLIC CHILLI', tagB: 'FIERY', img: '/images/cutouts/podi-4.png' },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'web_nav', group: 'Website', title: 'Top menu', toggle: false,
+    help: 'The words of the top menu links and the 4 category cards in the Products drop-down.',
+    fields: [],
+    lists: [
+      {
+        key: 'links', label: 'Menu links', itemLabel: (i) => ['Home', 'Products', 'Our Story', 'Recipes', 'About', 'Contact'][i],
+        fields: [f('label', 'Word shown')],
+        defaults: [{ label: 'Home' }, { label: 'Products' }, { label: 'Our Story' }, { label: 'Recipes' }, { label: 'About' }, { label: 'Contact' }],
+      },
+      {
+        key: 'cats', label: 'Products drop-down cards', itemLabel: (i) => `Card ${i + 1}`,
+        fields: [f('title', 'Title'), f('sub', 'Line'), f('img', 'Picture', '', 'image')],
+        defaults: [
+          { title: 'PREPARED FOODS', sub: 'Traditional Pickles', img: '/images/products/mango-pickle.jpg' },
+          { title: 'SALTS, SPICES, SOUPS', sub: 'Aromatic Masalas & Podis', img: '/images/products/biryani-masala.jpg' },
+          { title: 'READY-TO-EAT SAVOURIES', sub: 'Crunchy Snacks & Namkeen', img: '/images/products/chakodi.jpg' },
+          { title: 'INDIAN SWEETS & SNACKS', sub: 'Traditional Sweets & Laddus', img: '/images/products/Dry_Fruits_Laddu_(premium_dry_fruits_laddu).jpeg' },
+        ],
+      },
+    ],
+  },
+  {
     key: 'deals', group: 'Website & App', title: 'Home · Deal story cards', toggle: true,
     help: 'The animated story cards row (Pickle Mela, Podi Corner…). Changes show on both the website and the app.',
     fields: [f('heading', 'Row heading (website)', 'Deals from Amma’s kitchen')],

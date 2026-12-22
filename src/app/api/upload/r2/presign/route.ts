@@ -6,11 +6,14 @@ import crypto from 'crypto';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const accountId = process.env.R2_ACCOUNT_ID || '6067b17e50f7aea148f74320af42e7c9';
-const accessKeyId = process.env.R2_ACCESS_KEY_ID || '38594874e05b5b58e3526c578afd851c';
-const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY || '740007304d0bf35d317a1974638c259b98620ca6c924d02b1a68da47033bf8c0';
+const accountId = process.env.R2_ACCOUNT_ID || '';
+const accessKeyId = process.env.R2_ACCESS_KEY_ID || '';
+const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY || '';
 const bucket = process.env.R2_BUCKET || 'adhvaitha-media';
 const publicUrl = (process.env.R2_PUBLIC_URL || 'https://media.nexlifly.in').replace(/\/$/, '');
+
+// Keys live only in Vercel → Settings → Environment Variables (never in code)
+const r2Ready = Boolean(accountId && accessKeyId && secretAccessKey);
 
 const r2 = new S3Client({
   region: 'auto',
@@ -22,6 +25,7 @@ const r2 = new S3Client({
 });
 
 export async function POST(request: Request) {
+  if (!r2Ready) return NextResponse.json({ error: 'Photo upload is not set up: add the R2 keys in Vercel.' }, { status: 500 });
   try {
     const body = await request.json();
     const filename = String(body.filename || 'media.mp4');
