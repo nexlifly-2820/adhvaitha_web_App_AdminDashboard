@@ -101,6 +101,7 @@ export const SECTIONS: Section[] = [
           { title: 'SALTS, SPICES, SOUPS', sub: 'Aromatic Masalas & Podis', img: '/images/products/biryani-masala.jpg' },
           { title: 'READY-TO-EAT SAVOURIES', sub: 'Crunchy Snacks & Namkeen', img: '/images/products/chakodi.jpg' },
           { title: 'INDIAN SWEETS & SNACKS', sub: 'Traditional Sweets & Laddus', img: '/images/products/Dry_Fruits_Laddu_(premium_dry_fruits_laddu).jpeg' },
+          { title: 'GROCERIES', sub: 'Flours, Spices & Rock Salt', img: '/images/cutouts/ragi-flour.png' },
         ],
       },
     ],

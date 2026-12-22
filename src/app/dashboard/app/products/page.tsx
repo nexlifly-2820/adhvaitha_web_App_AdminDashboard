@@ -583,6 +583,7 @@ export default function ProductsPage() {
                             <option value="Snacks">Snacks</option>
                             <option value="Spices">Spices</option>
                             <option value="Sweets">Sweets</option>
+                            <option value="Groceries">Groceries</option>
                           </>
                         )}
                       </select>

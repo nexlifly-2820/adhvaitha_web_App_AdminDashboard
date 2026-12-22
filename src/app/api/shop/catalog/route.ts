@@ -32,7 +32,8 @@ export async function GET(request: Request) {
             description: String(p.description || ''),
             rating: num(p.rating) || 4.8,
             spice: num(p.spice),
-            category: String(c?.id || ''),
+            // a category named "Groceries" always gets the key 'groceries' so the website and app can find it
+            category: /grocer/i.test(String(c?.name || c?.label || c?.slug || '')) ? 'groceries' : String(c?.id || ''),
             categoryName: String(c?.name || c?.label || ''),
             onWeb: onWeb && !hidden.has(String(p.id || p.name)),
             hidden: hidden.has(String(p.id || p.name)),
