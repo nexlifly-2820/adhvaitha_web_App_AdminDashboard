@@ -3,6 +3,7 @@ import { readDoc } from '@/lib/reviewInbox'
 import { DEFAULT_SH_CATEGORIES } from '@/app/dashboard/app/content/components/shopCatalogDefaults'
 import { readWebStore } from '@/lib/storeSettings'
 import { aboutFor } from '@/lib/productAbout'
+import { realLetters, lettersFor, averageStars } from '@/lib/realReviews'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,7 +14,7 @@ const num = (v: any) => (typeof v === 'number' ? v : parseFloat(String(v ?? '').
 export async function GET(request: Request) {
   try {
     const all = new URL(request.url).searchParams.get('all') === '1'
-    const [d, store, fees] = await Promise.all([readDoc('shop_catalog').catch(() => null), readWebStore(), readDoc('delivery_config').catch(() => null)])
+    const [d, store, fees, letters] = await Promise.all([readDoc('shop_catalog').catch(() => null), readWebStore(), readDoc('delivery_config').catch(() => null), realLetters().catch(() => [] as any[])])
     const cats: any[] = Array.isArray(d?.categories) && d.categories.length ? d.categories : (DEFAULT_SH_CATEGORIES as any[])
     const hidden = new Set(store.hidden)
     let shared = false
@@ -30,7 +31,8 @@ export async function GET(request: Request) {
             name: String(p.name),
             image: String(p.image || ''),
             description: String(p.description || ''),
-            rating: num(p.rating) || 4.8,
+            // only real approved customer reviews make a rating; 0 = no reviews yet (nothing is shown)
+            rating: averageStars(lettersFor(letters, String(p.name))),
             spice: num(p.spice),
             // a category named "Groceries" always gets the key 'groceries' so the website and app can find it
             category: /grocer/i.test(String(c?.name || c?.label || c?.slug || '')) ? 'groceries' : String(c?.id || ''),

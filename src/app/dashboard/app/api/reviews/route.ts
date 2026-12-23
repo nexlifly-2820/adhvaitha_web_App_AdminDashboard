@@ -62,10 +62,16 @@ export async function POST(request: Request) {
     }
 
     await writeInbox(items);
+    // summary = the real approved customer letters only
+    const real = letters.filter((l: any) => l?.fromApp === true && l?.enabled !== false);
+    const summary = {
+      count: real.length,
+      average: real.length ? Math.round((real.reduce((s: number, l: any) => s + Math.min(5, Math.max(1, Number(l?.stars) || 5)), 0) / real.length) * 10) / 10 : 0,
+    };
     await writeDoc('reviews', {
       ...reviewsDoc,
       settings: reviewsDoc?.settings || {},
-      summary: reviewsDoc?.summary || { average: 4.9, count: 128 },
+      summary,
       reviews: letters,
     });
     return NextResponse.json({ success: true });

@@ -270,7 +270,7 @@ export function BestSellersBoard() {
                           <div className="sm:col-span-2"><label className="text-xs font-semibold">Name</label><Input value={p.name} onChange={(e) => updP(prod, { name: e.target.value })} /></div>
                           <div><label className="text-xs font-semibold">Price ₹</label><Input type="number" value={p.price} onChange={(e) => updP(prod, { price: num(e.target.value) })} /></div>
                           <div><label className="text-xs font-semibold">MRP ₹</label><Input type="number" value={p.mrp} onChange={(e) => updP(prod, { mrp: num(e.target.value) })} /></div>
-                          <div><label className="text-xs font-semibold">Sold (text)</label><Input value={p.sold} onChange={(e) => updP(prod, { sold: e.target.value })} placeholder="12K+" /></div>
+                          <div><label className="text-xs font-semibold">Sold (text, not shown in the app)</label><Input value={p.sold} onChange={(e) => updP(prod, { sold: e.target.value })} placeholder="" /></div>
                           <div><label className="text-xs font-semibold">Rating</label><Input type="number" step="0.1" value={p.rating} onChange={(e) => updP(prod, { rating: Math.min(5, num(e.target.value)) })} /></div>
                           <div><label className="text-xs font-semibold">Rank change</label>
                             <select className="h-10 w-full rounded-md border px-2 text-sm" value={p.move} onChange={(e) => updP(prod, { move: e.target.value })}>

@@ -45,6 +45,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 }
 
 if ($_SERVER['REQUEST_METHOD'] == 'GET') {
+    // The customer list is for the admin only (it sends the server key).
+    require_once 'aj_key.php';
+    if (!aj_key_ok()) {
+        http_response_code(403);
+        echo json_encode(["success" => false, "error" => "Not allowed"]);
+        exit();
+    }
     $stmt = $pdo->query("SELECT * FROM users ORDER BY created_at DESC");
     $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
     echo json_encode(["success" => true, "data" => $users]);

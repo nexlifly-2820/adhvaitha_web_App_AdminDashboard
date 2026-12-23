@@ -6,6 +6,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
     exit(0);
 }
 
+require_once 'aj_key.php';
+// Customer data: only the admin server (it sends the server key) may use this file.
+// The app uses the admin's login-protected routes (/api/me/...) instead.
+if (!aj_key_ok()) {
+    http_response_code(403);
+    header('Content-Type: application/json');
+    echo json_encode(['success' => false, 'error' => 'Not allowed']);
+    exit();
+}
+
 // Handle GET request: Fetch orders for Admin Dashboard (all) or Customer App (by user_id)
 if ($_SERVER['REQUEST_METHOD'] == 'GET') {
     $user_id = $_GET['user_id'] ?? $_GET['userId'] ?? null;

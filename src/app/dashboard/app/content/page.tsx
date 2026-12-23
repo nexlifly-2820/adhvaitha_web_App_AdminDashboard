@@ -1237,7 +1237,7 @@ export default function ContentManager() {
             kicker: settings.kicker || "THIS MONTH'S CHAMPIONS",
             title: settings.title || 'Best',
             titleAccent: settings.titleAccent || 'sellers',
-            subtitle: settings.subtitle || 'Ranked by real orders from 12,000+ homes',
+            subtitle: settings.subtitle ?? "Favourites from Amma's kitchen",
             intervalMs: settings.intervalMs || 4000,
             rows: settings.rows || 3
           },
@@ -1343,10 +1343,10 @@ export default function ContentManager() {
           eyebrow: trustDoc.eyebrow || 'THE AMBHUJAKSHI PROMISE',
           heading: trustDoc.heading || 'Everything we make comes',
           headingAccent: trustDoc.headingAccent || 'four promises',
-          ribbon: trustDoc.ribbon || 'SINCE 1982',
+          ribbon: trustDoc.ribbon ?? 'FSSAI LICENSED',
           logo: trustDoc.logo || 'assets/images/AMBHUJAKSHI  logo.png',
-          rating: trustDoc.rating || '4.9',
-          footer: trustDoc.footer || 'Loved by 12,000+ families',
+          rating: trustDoc.rating ?? '',
+          footer: trustDoc.footer ?? '',
           tags: (Array.isArray(trustDoc.tags) && trustDoc.tags.length === 4)
             ? trustDoc.tags
             : DEFAULT_TRUST.tags,

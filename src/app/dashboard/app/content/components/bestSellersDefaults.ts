@@ -3,7 +3,7 @@ export type BProduct = { id: string; variantId: string; name: string; image: str
 export type BCategory = { id: string; name: string; emoji: string; productIds: string[] }
 export type BSettings = { enabled: boolean; kicker: string; title: string; titleAccent: string; subtitle: string; rows: number }
 
-export const DEFAULT_BS_SETTINGS: BSettings = {"enabled": true, "kicker": "THIS MONTH'S CHAMPIONS", "title": "Best", "titleAccent": "sellers", "subtitle": "Ranked by real orders from 12,000+ homes", "rows": 3}
+export const DEFAULT_BS_SETTINGS: BSettings = {"enabled": true, "kicker": "THIS MONTH'S CHAMPIONS", "title": "Best", "titleAccent": "sellers", "subtitle": "Favourites from Amma's kitchen", "rows": 3}
 
 export const DEFAULT_BS_PRODUCTS: BProduct[] = [
   {
@@ -13,7 +13,7 @@ export const DEFAULT_BS_PRODUCTS: BProduct[] = [
     "image": "assets/images/loved_bellam_avakaya.png",
     "price": 219,
     "mrp": 249,
-    "sold": "12K+",
+    "sold": "",
     "rating": 4.8,
     "move": "up",
     "moveBy": 2

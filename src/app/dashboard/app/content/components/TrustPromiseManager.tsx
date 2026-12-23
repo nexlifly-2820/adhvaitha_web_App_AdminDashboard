@@ -67,10 +67,10 @@ export const DEFAULT_TRUST: TrustConfig = {
   eyebrow: 'THE AMBHUJAKSHI PROMISE',
   heading: 'Everything we make comes',
   headingAccent: 'four promises',
-  ribbon: 'SINCE 1982',
+  ribbon: 'FSSAI LICENSED',
   logo: 'assets/images/AMBHUJAKSHI  logo.png',
-  rating: '4.9',
-  footer: 'Loved by 12,000+ families',
+  rating: '', // not used: the app shows the real average of approved reviews
+  footer: '',
   tags: [
     {
       title: '100%\nNatural',
@@ -190,10 +190,10 @@ export function TrustPromiseManager({
     eyebrow: config?.eyebrow || 'THE AMBHUJAKSHI PROMISE',
     heading: config?.heading || 'Everything we make comes',
     headingAccent: config?.headingAccent || 'four promises',
-    ribbon: config?.ribbon || 'SINCE 1982',
+    ribbon: config?.ribbon ?? 'FSSAI LICENSED',
     logo: config?.logo || 'assets/images/AMBHUJAKSHI  logo.png',
-    rating: config?.rating || '4.9',
-    footer: config?.footer || 'Loved by 12,000+ families',
+    rating: config?.rating ?? '',
+    footer: config?.footer ?? '',
     tags: Array.isArray(config?.tags) && config.tags.length === 4
       ? config.tags
       : DEFAULT_TRUST.tags,
@@ -816,7 +816,7 @@ export function TrustPromiseManager({
                       <Input
                         value={safeConfig.ribbon}
                         onChange={e => updateRoot('ribbon', e.target.value)}
-                        placeholder="SINCE 1982"
+                        placeholder="FSSAI LICENSED"
                         className="h-8 text-xs mt-1 font-bold"
                       />
                     </div>
@@ -839,22 +839,19 @@ export function TrustPromiseManager({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Star Rating
                       </label>
-                      <Input
-                        value={safeConfig.rating}
-                        onChange={e => updateRoot('rating', e.target.value)}
-                        placeholder="4.9"
-                        className="h-8 text-xs mt-1"
-                      />
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+                        Automatic. The app shows the average of approved customer reviews, and no stars until there are some.
+                      </p>
                     </div>
 
                     <div>
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Footer Families Proof
+                        Footer text (optional)
                       </label>
                       <Input
                         value={safeConfig.footer}
                         onChange={e => updateRoot('footer', e.target.value)}
-                        placeholder="Loved by 12,000+ families"
+                        placeholder="Leave empty, or a true line such as: Made fresh in Deshmukhi"
                         className="h-8 text-xs mt-1"
                       />
                     </div>
@@ -1085,13 +1082,13 @@ export function TrustPromiseManager({
                 </div>
 
                 {/* 4. Rating Footer Pill */}
+                {safeConfig.footer.trim() !== '' && (
                 <div className="absolute bottom-2 left-0 right-0 flex justify-center pointer-events-auto z-30">
                   <div className="px-3.5 py-1 rounded-full bg-[#4A0E14] text-[#FFE7B8] text-[9.5px] font-bold shadow-lg border border-amber-900/50 flex items-center gap-1.5">
-                    <span className="text-amber-400">⭐ {safeConfig.rating}</span>
-                    <span className="text-white/40">·</span>
                     <span className="text-white/90">{safeConfig.footer}</span>
                   </div>
                 </div>
+                )}
               </div>
             </div>
 

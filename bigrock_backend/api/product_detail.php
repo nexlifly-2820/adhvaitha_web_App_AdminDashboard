@@ -91,21 +91,73 @@ if (!$action) {
 
 $method = $_SERVER['REQUEST_METHOD'];
 
+// Ratings shown in the app come only from letters real customers sent from the app and the admin
+// approved (doc "reviews", letters marked fromApp). Nothing typed in by hand counts as a review.
+function aj_real_reviews($pdo, $id, $name) {
+    $out = ['count' => 0, 'average' => 0, 'bars' => [0, 0, 0, 0, 0], 'items' => []];
+    $norm = function ($s) { return preg_replace('/[^a-z0-9]/', '', strtolower((string)$s)); };
+    $keys = array_values(array_filter([$norm($id), $norm($name)], function ($k) { return strlen($k) >= 4; }));
+    if (!$keys) return $out;
+    try {
+        $st = $pdo->prepare("SELECT json_data FROM app_settings WHERE doc_id = 'reviews' LIMIT 1");
+        $st->execute();
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+        $doc = $row ? json_decode((string)$row['json_data'], true) : null;
+        $list = (is_array($doc) && isset($doc['reviews']) && is_array($doc['reviews'])) ? $doc['reviews'] : [];
+        $mine = [];
+        foreach ($list as $r) {
+            if (!is_array($r) || ($r['fromApp'] ?? false) !== true) continue;
+            if (isset($r['enabled']) && ($r['enabled'] === false || $r['enabled'] === 'false')) continue;
+            $n = $norm($r['productName'] ?? ($r['productId'] ?? ''));
+            if (strlen($n) < 4) continue;
+            foreach ($keys as $k) {
+                if ($n === $k || strpos($n, $k) !== false || strpos($k, $n) !== false) { $mine[] = $r; break; }
+            }
+        }
+        if (!$mine) return $out;
+        $sum = 0;
+        $bars = [0, 0, 0, 0, 0];
+        foreach ($mine as $r) {
+            $s = max(1, min(5, (int)round((float)($r['stars'] ?? 5))));
+            $sum += $s;
+            $bars[5 - $s]++;
+        }
+        $count = count($mine);
+        $out['count'] = $count;
+        $out['average'] = round($sum / $count, 1);
+        $out['bars'] = array_map(function ($b) use ($count) { return $b / $count; }, $bars);
+        foreach (array_slice($mine, 0, 5) as $r) {
+            $out['items'][] = [
+                'name' => html_entity_decode((string)($r['name'] ?? 'Customer'), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                'stars' => max(1, min(5, (int)round((float)($r['stars'] ?? 5)))),
+                'text' => html_entity_decode((string)($r['text'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                'ago' => '',
+            ];
+        }
+    } catch (Throwable $e) {
+        // no reviews yet: no rating is shown
+    }
+    return $out;
+}
+
 // ====================================================
 // 1. APP: GET /api/products/:id/detail
 // ====================================================
 if ($action === 'app_detail' || ($method === 'GET' && $id && !$photoId && $action !== 'admin_photos' && $action !== 'analytics_views')) {
     try {
-        // Increment daily view count
-        $stmtView = $pdo->prepare("INSERT INTO product_views (product_id, day, n) VALUES (?, CURRENT_DATE, 1)
-                                   ON DUPLICATE KEY UPDATE n = n + 1");
-        $stmtView->execute([$id]);
-
-        // Get today's views
-        $stmtCount = $pdo->prepare("SELECT n FROM product_views WHERE product_id = ? AND day = CURRENT_DATE");
-        $stmtCount->execute([$id]);
-        $viewRow = $stmtCount->fetch(PDO::FETCH_ASSOC);
-        $viewsToday = $viewRow ? (int)$viewRow['n'] : 1;
+        // Daily view counter. Optional: if the counter table can't be used, the product page still loads.
+        $viewsToday = 0;
+        try {
+            $stmtView = $pdo->prepare("INSERT INTO product_views (product_id, day, n) VALUES (?, CURRENT_DATE, 1)
+                                       ON DUPLICATE KEY UPDATE n = n + 1");
+            $stmtView->execute([$id]);
+            $stmtCount = $pdo->prepare("SELECT n FROM product_views WHERE product_id = ? AND day = CURRENT_DATE");
+            $stmtCount->execute([$id]);
+            $viewRow = $stmtCount->fetch(PDO::FETCH_ASSOC);
+            $viewsToday = $viewRow ? (int)$viewRow['n'] : 0;
+        } catch (Throwable $e) {
+            $viewsToday = 0;
+        }
 
         // Fetch product
         $stmtP = $pdo->prepare("SELECT * FROM app_products WHERE id = ?");
@@ -119,9 +171,14 @@ if ($action === 'app_detail' || ($method === 'GET' && $id && !$photoId && $actio
         }
 
         // Fetch living photos with glints
-        $stmtPhotos = $pdo->prepare("SELECT id, url, caption, glints, sort FROM product_photos WHERE product_id = ? ORDER BY sort ASC, id ASC");
-        $stmtPhotos->execute([$id]);
-        $photoRows = $stmtPhotos->fetchAll(PDO::FETCH_ASSOC);
+        $photoRows = [];
+        try {
+            $stmtPhotos = $pdo->prepare("SELECT id, url, caption, glints, sort FROM product_photos WHERE product_id = ? ORDER BY sort ASC, id ASC");
+            $stmtPhotos->execute([$id]);
+            $photoRows = $stmtPhotos->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            $photoRows = [];
+        }
 
         $photos = [];
         foreach ($photoRows as $pr) {
@@ -220,13 +277,18 @@ if ($action === 'app_detail' || ($method === 'GET' && $id && !$photoId && $actio
         $spiceLevels = ['', 'Mild', 'Medium', 'Hot', 'Very Hot', 'Fiery'];
         $spiceInt = (int)($p['spice'] ?? 3);
 
+        $real = aj_real_reviews($pdo, $id, $p['name'] ?? '');
+
         $response = [
             'id' => (string)$p['id'],
             'name' => $p['name'],
             'categoryLabel' => !empty($p['category_label']) ? $p['category_label'] : ($p['category'] . ' Special'),
-            'rating' => (float)($p['rating'] ?? 4.8),
-            'reviewCount' => (int)($p['purchaseCount'] ?? 128),
-            'soldText' => ((int)($p['purchaseCount'] ?? 0) > 0) ? ($p['purchaseCount'] . '+ sold') : 'Bestseller',
+            // Rating and reviews: only letters real customers sent from the app and the admin approved.
+            'rating' => $real['average'],
+            'reviewCount' => $real['count'],
+            'ratingBars' => $real['bars'],
+            'reviews' => $real['items'],
+            'soldText' => ((int)($p['purchaseCount'] ?? 0) > 0) ? ($p['purchaseCount'] . '+ sold') : '',
             'spice' => $spiceInt,
             'spiceLabel' => $spiceLevels[$spiceInt] ?? 'Medium',
             'viewersToday' => $viewsToday,
@@ -247,9 +309,10 @@ if ($action === 'app_detail' || ($method === 'GET' && $id && !$photoId && $actio
 
         echo json_encode($response, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         exit();
-    } catch (Exception $e) {
+    } catch (Throwable $e) {
+        error_log('product_detail app_detail: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(['error' => $e->getMessage()]);
+        echo json_encode(['error' => 'Product details are not available right now']);
         exit();
     }
 }
