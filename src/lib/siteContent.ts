@@ -134,6 +134,26 @@ export const SECTIONS: Section[] = [
     lists: [],
   },
   {
+    key: 'app_video_title', group: 'App', title: 'App home · Video title', toggle: true,
+    help: 'The framed title above the home video (red brackets). Change the words when you change the video. The last word shows big and bold. Switch off to show the video with no title.',
+    fields: [
+      f('kicker', 'Small line on top', 'NOW PLAYING'),
+      f('title', 'Title (last word becomes bold)', 'Gongura Pickles'),
+    ],
+    lists: [],
+  },
+  {
+    key: 'app_signoff', group: 'App', title: 'App home · Sign-off (last section)', toggle: true,
+    help: 'The last part of the home screen: help cards, trust chips (FSSAI licence always shown), the big sign-off words and the brand line.',
+    fields: [
+      f('freeAbove', 'Free delivery above (₹)', '499'),
+      f('chip2', 'Trust chip 2', 'No preservatives'), f('chip3', 'Trust chip 3', 'Small batches'), f('chip4', 'Trust chip 4', 'Pan-India delivery'),
+      f('signoff', 'Big sign-off words (one per line, or split with |)', 'Homemade. | Handmade. | Amma made.'),
+      f('madeIn', 'Made in', 'Deshmukhi, Telangana'),
+    ],
+    lists: [],
+  },
+  {
     key: 'app_store', group: 'App', title: 'App home · Best Sellers block', toggle: true,
     help: 'The terrace story banner, offer chips, store tiles, combo banner and Amma’s Bestsellers row. Prices always come from Products.',
     fields: [
