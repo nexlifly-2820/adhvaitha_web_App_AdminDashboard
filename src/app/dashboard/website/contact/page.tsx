@@ -33,7 +33,9 @@ export default function ContactManagement() {
             socials: {
               instagram: '',
               facebook: '',
+              youtube: '',
             },
+            playStore: '',
             workingHours: 'Mon - Sun: 9:00 AM - 6:00 PM'
           });
         }
@@ -137,7 +139,7 @@ export default function ContactManagement() {
         <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><LinkIcon className="w-5 h-5" /> Social Media Links</CardTitle>
-            <CardDescription>Links for social icons on your website</CardDescription>
+            <CardDescription>Links for the social icons on your website. An empty box hides that icon.</CardDescription>
           </CardHeader>
           <CardContent className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -155,6 +157,23 @@ export default function ContactManagement() {
                 onChange={(e) => setData({...data, socials: {...data.socials, facebook: e.target.value}})} 
                 placeholder="https://facebook.com/adhvaithafoods"
               />
+            </div>
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2 text-red-600"><LinkIcon className="w-4 h-4" /> YouTube URL</Label>
+              <Input 
+                value={data.socials?.youtube || ''} 
+                onChange={(e) => setData({...data, socials: {...data.socials, youtube: e.target.value}})} 
+                placeholder="https://youtube.com/@adhvaithafoods"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2 text-green-700"><LinkIcon className="w-4 h-4" /> Google Play app link</Label>
+              <Input 
+                value={data.playStore || ''} 
+                onChange={(e) => setData({...data, playStore: e.target.value})} 
+                placeholder="https://play.google.com/store/apps/details?id=…"
+              />
+              <p className="text-xs text-slate-500">Empty = the website shows "Coming soon on Google Play".</p>
             </div>
           </CardContent>
         </Card>
