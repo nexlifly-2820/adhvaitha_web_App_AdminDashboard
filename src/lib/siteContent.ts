@@ -32,7 +32,7 @@ export const SECTIONS: Section[] = [
   {
     key: 'web_promise', group: 'Website', title: 'Home · Adhvaitha Promise', toggle: true,
     help: 'The story tabs (Home Recipes / Small Batches / Our Promise), the heading over the photo cards and the badge beside them.',
-    fields: [f('socialTitle', 'Heading over the photo cards', 'FROM OUR KITCHEN IN DESHMUKHI TO HOMES ACROSS INDIA'), f('badgeBig', 'Badge · big word', 'PEOPLE'), f('badgeSmall', 'Badge · small line', 'Love ADHVAITHA')],
+    fields: [f('socialTitle', 'Heading over the photo cards', 'FROM OUR KITCHEN IN DESHMUKHI TO HOMES ACROSS INDIA'), f('badgeBig', 'Badge · big word', 'MADE'), f('badgeSmall', 'Badge · small line', 'with Amma’s Love')],
     lists: [
       {
         key: 'stories', label: 'Story tabs', itemLabel: (i) => `Tab ${i + 1}`,
